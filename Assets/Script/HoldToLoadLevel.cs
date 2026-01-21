@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -13,6 +14,7 @@ public class HoldToLoadLevel : MonoBehaviour
     
     private InputSystem_Actions _actions;
     
+    public static event Action onHoldComplete;
     void Awake()
     {
         _actions = new InputSystem_Actions(); 
@@ -50,6 +52,7 @@ public class HoldToLoadLevel : MonoBehaviour
             if (holtTimer >= holdDuration)
             {
                 //Load Next Level
+                onHoldComplete.Invoke();
             }
         }
     }
@@ -59,8 +62,8 @@ public class HoldToLoadLevel : MonoBehaviour
         if (context.started)
         {
             isHolding = true;
+            Debug.Log("Hold started");
         }   
-        
     }
 
     private void ResetHold(InputAction.CallbackContext context)
