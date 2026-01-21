@@ -218,7 +218,7 @@
             "id": "f0fc3e37-7487-4dee-acef-175930a8be94",
             "actions": [
                 {
-                    "name": "New action",
+                    "name": "Click",
                     "type": "Button",
                     "id": "f7f3abf3-6669-4818-b2d7-e3b11da1910f",
                     "expectedControlType": "",
@@ -231,11 +231,11 @@
                 {
                     "name": "",
                     "id": "925da32b-4583-46e6-a9f3-e7b4a930591e",
-                    "path": "",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "New action",
+                    "action": "Click",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

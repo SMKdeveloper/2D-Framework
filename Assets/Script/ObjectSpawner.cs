@@ -30,7 +30,22 @@ public class ObjectSpawner : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if (!tilemap.gameObject.activeInHierarchy)
+        {
+            LevelChange();
+        }
+        if (!isSpawning && ActiveObjectsCount() < maxObjects)
+        {
+            StartCoroutine(SpawnObjectsIfNeeded());
+        }
+    }
+
+    private void LevelChange()
+    {
+        tilemap = GameObject.Find("Ground").GetComponent<Tilemap>();
+        GatherValidPositions();
+        //distruggi tutti gli oggetti spawn
+        DestroyAllSpawnedObjects();
     }
     
     private int ActiveObjectsCount()
@@ -121,6 +136,18 @@ public class ObjectSpawner : MonoBehaviour
         isSpawning = false;
     }
 
+    private void DestroyAllSpawnedObjects()
+    {
+        foreach (GameObject obj in spawnObjects)
+        {
+            if (obj != null)
+            {
+                Destroy(obj);
+            }
+        }
+        spawnObjects.Clear();
+    }
+    
     private void GatherValidPositions()
     {
         validSpawnPositions.Clear(); //pulizia in caso di cambio livello
@@ -135,7 +162,7 @@ public class ObjectSpawner : MonoBehaviour
                 TileBase tile = allTiles[x + y * boundsInt.size.x];
                 if (tile != null)
                 {
-                    Vector3 place = start + new Vector3(x + 0.5f, y + 2f, 0);
+                    Vector3 place = start + new Vector3(x + 0.5f, y + 1.5f, 0);
                     validSpawnPositions.Add(place);
                 }
             }
