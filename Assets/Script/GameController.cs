@@ -1,7 +1,7 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class GameController : MonoBehaviour
@@ -10,31 +10,18 @@ public class GameController : MonoBehaviour
     public Slider progressSlider;
 
     public GameObject player;
-    public GameObject LoadCanvas;
+    public GameObject loadCanvas;
     public List<GameObject> levels;
     private int currentLevelIndex = 0;
     
     //GameOverScreen component
     public GameObject gameOverScreen;
     public TMP_Text survivedText;
+    public Button restartButton;
     private int survivedLevelCount;
-    private InputSystem_Actions _actions;
 
-    void onEnable()
-    {
-        //attivare InputSystem UI
-        _actions.UI.Enable();
-        _actions.UI.Click.performed += ResetGame;
+    public static event Action OnReset;
 
-    }
-
-    void onDisable()
-    {
-        //disattivare InputSystem UI
-        _actions.UI.Disable();
-        _actions.UI.Click.performed -= ResetGame;
-    }
-    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -42,8 +29,10 @@ public class GameController : MonoBehaviour
         Gem.onGemCollect += IncreaseProgressAmount;
         HoldToLoadLevel.onHoldComplete += LoadNextLevel;
         PlayerHealth.onPlayerDied += GameOverScreen;
-        LoadCanvas.SetActive(false);
+        loadCanvas.SetActive(false);
+        //GAME OVER INIT
         gameOverScreen.SetActive(false);
+        restartButton.onClick.AddListener(ResetGame);
     }
 
     void IncreaseProgressAmount(int amount)
@@ -53,15 +42,14 @@ public class GameController : MonoBehaviour
         if (progressAmount >= 100)
         {
             //levelcomplete
-            
-            LoadCanvas.SetActive(true);
+            loadCanvas.SetActive(true);
             Debug.Log("Level Complete");
         }
     }
 
     void LoadLevel(int levelIndex, bool wantSurvivedIncrease)
     {
-        LoadCanvas.SetActive(false);
+        loadCanvas.SetActive(false);
         
         levels[currentLevelIndex].gameObject.SetActive(false);
         levels[levelIndex].gameObject.SetActive(true);
@@ -85,13 +73,19 @@ public class GameController : MonoBehaviour
         gameOverScreen.SetActive(true);
         survivedText.text = "Survived" +  survivedLevelCount + " LEVEL";
         if (survivedLevelCount != 1) survivedText.text += "S";
+        //pause game when Game Over is on
+        Time.timeScale = 0;
+        
     }
 
-    public void ResetGame(InputAction.CallbackContext context)
+    public void ResetGame()
     {
         gameOverScreen.SetActive(false);
         survivedLevelCount = 0;
         LoadLevel(0, false);
+        OnReset?.Invoke();
+        //unpause game when Game Over is on
+        Time.timeScale = 1;
     }
     // Update is called once per frame
     void Update()

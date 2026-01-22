@@ -4884,6 +4884,8 @@ GameObject:
   - component: {fileID: 2349111476780545266}
   - component: {fileID: 614624527813966002}
   - component: {fileID: 950204110612238374}
+  - component: {fileID: 2845854978111591504}
+  - component: {fileID: 3174699719808577997}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -5191,6 +5193,34 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 1.1
+--- !u!114 &2845854978111591504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5133177942422067359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce87e2fe4a9fd2b4eaffd2f7e7c35119, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  maxHealth: 3
+  healthUI: {fileID: 0}
+--- !u!114 &3174699719808577997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5133177942422067359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4fcbb1a5168a342adab87146c189af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  bulletPrefab: {fileID: 3051315980896979419, guid: e08849e84c873cf4dbe3363847f81011, type: 3}
+  bulletSpeed: 50
 --- !u!1 &6514095690158372373
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,4 +1,5 @@
-using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Enemy : MonoBehaviour
@@ -15,10 +16,22 @@ public class Enemy : MonoBehaviour
     private bool shouldJump;
 
     public int damage = 1;
+    
+    public int maxHealth = 3;
+    private int currentHealth;
+    private SpriteRenderer spriteRenderer;
+    private Color ogColor;
+    
+    //Loot Table
+    [Header("Loot")]
+    public List<LootItem> lootTable = new List<LootItem>();
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         player = GameObject.FindGameObjectWithTag("Player").transform;
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        currentHealth = maxHealth;
+        ogColor = spriteRenderer.color;
     }
 
     // Update is called once per frame
@@ -68,6 +81,50 @@ public class Enemy : MonoBehaviour
             
             Vector2 jumpDirection = direction * jumpForce;
             rb.AddForce(new Vector2(jumpDirection.x, jumpForce), ForceMode2D.Impulse);
+        }
+    }
+
+    public void TakeDamage(int value)
+    {
+        Debug.Log("TakeDamage");
+        currentHealth -= value;
+        StartCoroutine(FlashWhite());
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    private IEnumerator FlashWhite()
+    {
+        spriteRenderer.color = Color.white;
+        yield return new WaitForSeconds(0.2f);
+        spriteRenderer.color = ogColor;
+    }
+
+    void Die()
+    {
+        //check Loot Table
+        //Spawn Item
+        foreach (LootItem lootItem in lootTable)
+        {
+            if (Random.Range(0f, 100f) <= lootItem.dropChange)
+            {
+                InstantiateLoot(lootItem.itemPrefab);
+            }
+
+            break; //in modo da far droppare un unico oggetto, in caso contrario basta eliminare il break
+        }
+        Destroy(gameObject);
+    }
+
+    void InstantiateLoot(GameObject loot)
+    {
+        if (loot)
+        {
+            GameObject droppedLoot = Instantiate(loot, transform.position, Quaternion.identity);
+            
+            droppedLoot.GetComponent<SpriteRenderer>().color = Color.blue;
         }
     }
 }

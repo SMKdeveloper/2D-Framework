@@ -178,9 +178,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd44cea1ea72619408cb8a4be78df1ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  player: {fileID: 0}
-  chaseSpeed: 2
-  jumpForce: 2
+  chaseSpeed: 3
+  jumpForce: 3
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  damage: 1
+  maxHealth: 3
+  lootTable:
+  - itemPrefab: {fileID: 7686016615876395471, guid: fb82b94e95eedf047af48e8cd7f30212, type: 3}
+    dropChange: 90
+  - itemPrefab: {fileID: 7891767690012513484, guid: c067bd5127a157b46b50f23111b42280, type: 3}
+    dropChange: 10

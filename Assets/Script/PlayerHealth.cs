@@ -15,10 +15,9 @@ public class PlayerHealth : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        currentHealth = maxHealth;
-        healthUI.SetMaxHearts(maxHealth);
-        
         spriteRenderer = GetComponent<SpriteRenderer>();
+        GameController.OnReset += ResetHealth;
+        ResetHealth();
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -30,6 +29,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    //damage methods
     private void TakeDamage(int damage)
     {
         currentHealth -= damage;
@@ -43,6 +43,12 @@ public class PlayerHealth : MonoBehaviour
             onPlayerDied.Invoke();
             Debug.Log("DIED");
         }
+    }
+
+    void ResetHealth()
+    {
+        currentHealth = maxHealth;
+        healthUI.SetMaxHearts(maxHealth);
     }
 
     private IEnumerator FlashRed()

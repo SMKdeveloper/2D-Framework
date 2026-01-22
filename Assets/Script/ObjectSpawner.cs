@@ -25,6 +25,7 @@ public class ObjectSpawner : MonoBehaviour
         //Gather valid positions
         GatherValidPositions();
         StartCoroutine(SpawnObjectsIfNeeded());
+        GameController.OnReset += LevelChange;
     }
 
     // Update is called once per frame
