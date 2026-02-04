@@ -4,64 +4,91 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     //Scriptable object which holds all the player's movement parameters.
-    public PlayerTypeData Data;
+    public PlayerTypeData data;
+    private InputSystem_Actions _actions;
+    
     [Header("Player Component References")]
     [SerializeField] Rigidbody2D rb;
-    
-    
+    public Animator animator;
+    public ParticleSystem smokeFX;
     [Header("Player Settings")]
     //[SerializeField] string playerName = "Bob";
-    [SerializeField] float walkSpeed = 1f;
-    [SerializeField] float jumpForce = 1f;
     
-    private Vector2 _movementDirection;
-
-    #region STATE PARAMETERS
-    //Variables control the various actions the player can perform at any time.
-    //These are fields which can are public allowing for other sctipts to read them
-    //but can only be privately written to.
-    public bool isFacingRight { get; private set; }
-    public float lastOnGroundTime { get; private set; }
-    private bool _isGrounded;
-    #endregion
+    [Header("Movement Setting")]
+    [SerializeField] float walkSpeed = 5f;
+    private float _horizontal;
     
-    [Header("Grounding")]
+    [Header("Jump Settings")]
+    [SerializeField] float jumpForce = 10f;
+    public int maxJumps = 2;
+    private int jumpsRemaining;
+    
+    [Header("Wall Movement")]
+    [SerializeField] float wallSlideSpeed = 2f;
+    //Parametri WallJump
+    private float wallJumpDirection;
+    private float wallJumpTime = 0.5f;
+    private float wallJumpTimer;
+    public Vector2 wallJumpPower = new Vector2(5f, 10f);
+    
+    
+    [Header("Gravity")]
+    [SerializeField] float baseGravity = 2f;
+    [SerializeField] float maxFallSpeed = 18f;
+    [SerializeField] float fallSpeedMutiplier = 2f;
+    
+    [Header("Ground Check")]
     [SerializeField] LayerMask groundLayer;
     [SerializeField] Transform groundCheckTransform;
-    [SerializeField] private float groundCheckRadius;
+    [SerializeField] private Vector2 groundCheckSize = new Vector2(0.57f, 0.04f);
+    
+    [Header("Wall Check")]
+    [SerializeField] LayerMask wallLayer;
+    [SerializeField] Transform wallCheckTransform;
+    [SerializeField] private Vector2 wallCheckSize = new Vector2(0.04f, 1f);
+    
+    
 
-
-    private InputSystem_Actions Actions;
-    private float _horizontal;
-
+    
+    
+    #region STATE PARAMETERS
+    //Variables control the various actions the player can perform at any time.
+    //These are fields which can are public allowing for other scripts to read them
+    //but can only be privately written to.
+    public bool isFacingRight { get; private set; }
+    private bool isWallSliding;
+    private bool isGrounded;
+    private bool isWallJumping;
+    #endregion
+    
     void Awake()
     {
-        Actions = new InputSystem_Actions();
+        _actions = new InputSystem_Actions();
         rb = GetComponent<Rigidbody2D>(); 
     }
 
     void OnEnable()
     {
         //attivare InputSystem Player
-        Actions.Player.Enable();
+        _actions.Player.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
-        Actions.Player.Move.performed += Movement;
-        Actions.Player.Jump.performed += Jump;
+        _actions.Player.Move.performed += Movement;
+        _actions.Player.Jump.performed += Jump;
         
         //check di quando l'azione smette di essere eseguita
-        Actions.Player.Move.canceled += Movement;
-        Actions.Player.Jump.canceled += Jump;
+        _actions.Player.Move.canceled += Movement;
+        _actions.Player.Jump.canceled += Jump;
         
     }
 
     void OnDisable()
     {
         //disattivare InputSystem Player
-        Actions.Player.Disable();
+        _actions.Player.Disable();
         
         //Quando l' [Nome] viene performata un metodo viene dissociato
-        Actions.Player.Move.performed -= Movement;
-        Actions.Player.Jump.performed -= Jump;
+        _actions.Player.Move.performed -= Movement;
+        _actions.Player.Jump.performed -= Jump;
     }
     
     private void Start()
@@ -71,43 +98,25 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        #region TIMERS
-        lastOnGroundTime -= Time.deltaTime;
-        #endregion
-        
-        
-        //check direzione sprite
-        if (_movementDirection.x != 0)
+        GroundCheck();
+        ProcessGravity();
+        ProcessWallSlide();
+        ProcessWallJump();
+        if (!isWallJumping)
         {
-            CheckDirectionToFace(_movementDirection.x > 0);
+            rb.linearVelocity = new Vector2(_horizontal * walkSpeed,rb.linearVelocity.y);
+            Turn();
         }
-
         
-        
-        
-        #region COLLISION CHECKS
-        //Ground Check
-        /*Checks if a Collider falls within a circular area.
-         The circle is defined by its centre coordinate in world space and by its radius. 
-         The circle is defined by its centre coordinate in world space and by its radius. 
-         The optional layerMask allows the test to check only for objects on specific layers.*/
-        if(Physics2D.OverlapCircle(groundCheckTransform.position, groundCheckRadius, groundLayer))
-        {
-            lastOnGroundTime = 0.1f;
-            _isGrounded = true;
-        }
-        else
-        {
-            lastOnGroundTime -= Time.deltaTime;
-            _isGrounded = false;
-        }
-        #endregion
-        //rb.linearVelocityX = horizontal *  walkSpeed;
+        //passiamo i parametri all'animator in modo da far funzionare le transizioni
+        animator.SetFloat("yVelocity", rb.linearVelocityY);
+        animator.SetFloat("magnitude", rb.linearVelocity.magnitude);
+        animator.SetBool("isWallSliding", isWallSliding);
     }
 
     private void FixedUpdate()
     {
-        //rb.linearVelocity = new Vector2(horizontal * walkSpeed, rb.linearVelocity.y);
+        
         
         //Convert this to a vector and apply to rigidbody
         /*
@@ -115,28 +124,69 @@ public class PlayerController : MonoBehaviour
          * RB.velocity = new Vector2(RB.velocity.x + (Time.fixedDeltaTime  * speedDif * accelRate) / RB.mass, RB.velocity.y);
          * Time.fixedDeltaTime is by default in Unity 0.02 seconds equal to 50 FixedUpdate() calls per second
          */
-        rb.AddForce(_horizontal * Vector2.right, ForceMode2D.Force);
+        
+        
+        
     }
-
-    //debug only in viewport
-    private void OnDrawGizmosSelected()
+    
+    private void ProcessGravity()
     {
-        if (groundCheckTransform != null)
+        if (rb.linearVelocity.y < 0) //stiamo cadendo?
         {
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(groundCheckTransform.position, groundCheckRadius);
+            rb.gravityScale = baseGravity * fallSpeedMutiplier; //si cade più velocemente
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocityY, -maxFallSpeed));
+        }
+        else
+        {
+            rb.gravityScale = baseGravity;
         }
     }
 
+    private void ProcessWallSlide()
+    {
+        //Not on ground & On A wall e quando il movimento è !=0
+        if (!isGrounded & WallCheck() & _horizontal !=0)
+        {
+            isWallSliding = true;
+            rb.linearVelocity = new Vector2(rb.linearVelocityX, Mathf.Max(rb.linearVelocityY, -wallSlideSpeed)); //caps fall rate 
+        }
+        else
+        {
+            isWallSliding = false;
+        }
+    }
+
+    private void ProcessWallJump()
+    {
+        if (isWallSliding)
+        {
+            isWallJumping = false;
+            wallJumpDirection = -transform.localScale.x;
+            wallJumpTimer = wallJumpTime;
+            
+            CancelInvoke(nameof(CancelWallJump));
+        }
+        else if (wallJumpTimer > 0)
+        {
+            wallJumpTimer -= Time.deltaTime;
+        }
+    }
+
+    private void CancelWallJump()
+    {
+        isWallJumping = false;
+    }
+    
     #region PLAYER_CONTROLS
     private void Movement(InputAction.CallbackContext context)
     {
-        #region INPUT HANDLER
-        _horizontal = Actions.Player.Move.ReadValue<Vector2>().x;
-        #endregion
+        _horizontal = context.ReadValue<Vector2>().x;
+  
         
+        /*
+         Old code?
         //Calculate the direction we want to move in and our desired velocity
-        float targetSpeed = _horizontal * Data.runMaxSpeed;
+        float targetSpeed = _horizontal * data.runMaxSpeed;
         
         #region Calculate AccelRate
         float accelRate;
@@ -144,18 +194,18 @@ public class PlayerController : MonoBehaviour
         //or trying to decelerate (stop). As well as applying a multiplier if we're airborne.
         if (lastOnGroundTime > 0)
         {
-            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? Data.runAccelAmount : Data.runDeccelAmount;
+            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? data.runAccelAmount : data.runDeccelAmount;
 
         }
         else
         {
-            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? Data.runAccelAmount * Data.accelInAir : Data.runDeccelAmount * Data.deccelInAir;
+            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? data.runAccelAmount * data.accelInAir : data.runDeccelAmount * data.deccelInAir;
         }
         #endregion
         
         #region Conserve Momentum
         //We won't slow the player down if they are moving in their desired direction but at a greater speed than their maxSpeed
-        if(Data.doConserveMomentum && Mathf.Abs(rb.linearVelocity.x) > Mathf.Abs(targetSpeed) && Mathf.Sign(rb.linearVelocity.x) == Mathf.Sign(targetSpeed) && Mathf.Abs(targetSpeed) > 0.01f && lastOnGroundTime < 0)
+        if(data.doConserveMomentum && Mathf.Abs(rb.linearVelocity.x) > Mathf.Abs(targetSpeed) && Mathf.Sign(rb.linearVelocity.x) == Mathf.Sign(targetSpeed) && Mathf.Abs(targetSpeed) > 0.01f && lastOnGroundTime < 0)
         {
             //Prevent any deceleration from happening, or in other words conserve are current momentum
             //You could experiment with allowing for the player to slightly increae their speed whilst in this "state"
@@ -168,50 +218,104 @@ public class PlayerController : MonoBehaviour
         
         //Calculate force along x-axis to apply to thr player
         _horizontal = speedDif * accelRate;
-        
+        */
         
     }
     
 
     private void Jump(InputAction.CallbackContext context)
     {
-        //Not used since no jump implemented here, but may be useful if you plan to implement your own
-        /*
-        #region Add Bonus Jump Apex Acceleration
-        //Increase are acceleration and maxSpeed when at the apex of their jump, makes the jump feel a bit more bouncy, responsive and natural
-        if ((IsJumping || IsWallJumping || _isJumpFalling) && Mathf.Abs(RB.velocity.y) < Data.jumpHangTimeThreshold)
+        if (jumpsRemaining > 0)
         {
-            accelRate *= Data.jumpHangAccelerationMult;
-            targetSpeed *= Data.jumpHangMaxSpeedMult;
+            if (context.performed)
+            {
+                //Tenere premuto il pulsante salto permettera di saltare alla massima forza
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                jumpsRemaining--;
+                animator.SetTrigger("jump");
+                smokeFX.Play();
+            }
+            else if (context.canceled)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
+                jumpsRemaining--;
+                animator.SetTrigger("jump");
+                smokeFX.Play();
+            }
         }
-        #endregion
-        */
-        if (context.performed &&  _isGrounded)
+        
+        //wall jump
+        if (context.performed && wallJumpTimer > 0)
         {
-                rb.linearVelocityY = jumpForce;
+            isWallJumping = true;
+            rb.linearVelocity = new Vector2(wallJumpDirection * wallJumpPower.x, wallJumpPower.y); //jump away from wall
+            wallJumpTimer = 0;
+            animator.SetTrigger("jump");
+            smokeFX.Play();
+
+            //Force Turn
+            if (transform.localScale.x != wallJumpDirection) //if we are not facing the direction we are jumping
+            {
+                isFacingRight = !isFacingRight;
+                Vector3 ls = transform.localScale;
+                ls.x *= -1f;
+                transform.localScale = ls;
+                animator.SetTrigger("jump");
+                smokeFX.Play();
+            }
+            
+            Invoke(nameof(CancelWallJump), wallJumpTime + 0.1f); //Wall Jump = 0.5f -- JumpAgain = 0.6f
         }
     }
 
     private void Turn()
     {
-        //stores scale and flips the player along the x axis, 
-        Vector3 scale = transform.localScale; 
-        scale.x *= -1;
-        transform.localScale = scale;
-
-        isFacingRight = !isFacingRight;
+        if (isFacingRight && _horizontal < 0 || !isFacingRight && _horizontal > 0)
+        {
+            isFacingRight = !isFacingRight;
+            Vector3 ls = transform.localScale;
+            ls.x *= -1f;
+            transform.localScale = ls;
+            
+            if (rb.linearVelocityY == 0)
+            {
+                smokeFX.Play();
+            }
+        }
     }
     #endregion
     
     #region CHECK METHODS
 
-    private void CheckDirectionToFace(bool isMovingRight)
+    private void GroundCheck()
     {
-        if (isMovingRight != isFacingRight)
+        if(Physics2D.OverlapBox(groundCheckTransform.position, groundCheckSize, 0, groundLayer))
         {
-            Turn();
+            jumpsRemaining = maxJumps;
+            isGrounded = true;
+        }
+        else
+        {
+            isGrounded = false;
         }
     }
+
+    private bool WallCheck()
+    {
+        return Physics2D.OverlapBox(wallCheckTransform.position, wallCheckSize, 0, wallLayer);
+    }
+    
+    //debug only in viewport
+    private void OnDrawGizmosSelected()
+    {
+        if (groundCheckTransform != null)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireCube(groundCheckTransform.position, groundCheckSize);
+            Gizmos.color = Color.blue;
+            Gizmos.DrawWireCube(wallCheckTransform.position, wallCheckSize);
+        }
+    }
+    
     #endregion
-   
 }
