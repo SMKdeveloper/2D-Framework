@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +18,16 @@ public class PlayerController : MonoBehaviour
     [Header("Movement Setting")]
     [SerializeField] float walkSpeed = 5f;
     private float _horizontal;
+    
+    [Header("Dash Settings")]
+    [SerializeField] float dashSpeed = 20f;
+    [SerializeField] float dashDuration = 0.1f;
+    [SerializeField] float dashCooldown = 0.1f;
+    private bool isDashing; //false
+    private bool canDash = true;
+    //effetto per il dash
+    TrailRenderer trailRenderer;
+    
     
     [Header("Jump Settings")]
     [SerializeField] float jumpForce = 10f;
@@ -47,9 +58,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] Transform wallCheckTransform;
     [SerializeField] private Vector2 wallCheckSize = new Vector2(0.04f, 1f);
     
-    
-
-    
+    [Header("Platform Check")]
+    public bool isOnPlatform;
+    public Rigidbody2D platformRb;
     
     #region STATE PARAMETERS
     //Variables control the various actions the player can perform at any time.
@@ -74,59 +85,61 @@ public class PlayerController : MonoBehaviour
         //Quando l' [Nome] viene performata un metodo viene associato
         _actions.Player.Move.performed += Movement;
         _actions.Player.Jump.performed += Jump;
-        
+        _actions.Player.Dash.performed += Dash;
         //check di quando l'azione smette di essere eseguita
         _actions.Player.Move.canceled += Movement;
         _actions.Player.Jump.canceled += Jump;
-        
+        _actions.Player.Dash.canceled += Dash;
     }
 
     void OnDisable()
     {
         //disattivare InputSystem Player
         _actions.Player.Disable();
-        
         //Quando l' [Nome] viene performata un metodo viene dissociato
         _actions.Player.Move.performed -= Movement;
         _actions.Player.Jump.performed -= Jump;
+        _actions.Player.Dash.performed -= Dash;
     }
     
     private void Start()
     {
         isFacingRight = true;
+        trailRenderer = GetComponent<TrailRenderer>();
     }
 
     private void Update()
     {
-        GroundCheck();
-        ProcessGravity();
-        ProcessWallSlide();
-        ProcessWallJump();
-        if (!isWallJumping)
-        {
-            rb.linearVelocity = new Vector2(_horizontal * walkSpeed,rb.linearVelocity.y);
-            Turn();
-        }
-        
-        //passiamo i parametri all'animator in modo da far funzionare le transizioni
-        animator.SetFloat("yVelocity", rb.linearVelocityY);
-        animator.SetFloat("magnitude", rb.linearVelocity.magnitude);
-        animator.SetBool("isWallSliding", isWallSliding);
+     
     }
 
     private void FixedUpdate()
     {
-        
-        
-        //Convert this to a vector and apply to rigidbody
-        /*
-         * what AddForce() will do
-         * RB.velocity = new Vector2(RB.velocity.x + (Time.fixedDeltaTime  * speedDif * accelRate) / RB.mass, RB.velocity.y);
-         * Time.fixedDeltaTime is by default in Unity 0.02 seconds equal to 50 FixedUpdate() calls per second
-         */
-        
-        
-        
+        //passiamo i parametri all'animator in modo da far funzionare le transizioni
+        animator.SetFloat("yVelocity", rb.linearVelocityY);
+        animator.SetFloat("magnitude", rb.linearVelocity.magnitude);
+        animator.SetBool("isWallSliding", isWallSliding);
+        if (isDashing)
+        {
+            return;
+        }
+        GroundCheck();
+        ProcessGravity();
+        ProcessWallSlide();
+        ProcessWallJump();
+        if (isOnPlatform)
+        {
+            //if player is on platform, add platform linear velocity
+            rb.linearVelocity = new Vector2((_horizontal * walkSpeed)+platformRb.linearVelocityX,rb.linearVelocity.y);
+        }
+        else
+        {
+            if (!isWallJumping)
+            {
+                rb.linearVelocity = new Vector2(_horizontal * walkSpeed,rb.linearVelocity.y);
+                Turn();
+            }
+        }
     }
     
     private void ProcessGravity()
@@ -141,88 +154,43 @@ public class PlayerController : MonoBehaviour
             rb.gravityScale = baseGravity;
         }
     }
-
-    private void ProcessWallSlide()
-    {
-        //Not on ground & On A wall e quando il movimento è !=0
-        if (!isGrounded & WallCheck() & _horizontal !=0)
-        {
-            isWallSliding = true;
-            rb.linearVelocity = new Vector2(rb.linearVelocityX, Mathf.Max(rb.linearVelocityY, -wallSlideSpeed)); //caps fall rate 
-        }
-        else
-        {
-            isWallSliding = false;
-        }
-    }
-
-    private void ProcessWallJump()
-    {
-        if (isWallSliding)
-        {
-            isWallJumping = false;
-            wallJumpDirection = -transform.localScale.x;
-            wallJumpTimer = wallJumpTime;
-            
-            CancelInvoke(nameof(CancelWallJump));
-        }
-        else if (wallJumpTimer > 0)
-        {
-            wallJumpTimer -= Time.deltaTime;
-        }
-    }
-
-    private void CancelWallJump()
-    {
-        isWallJumping = false;
-    }
     
     #region PLAYER_CONTROLS
     private void Movement(InputAction.CallbackContext context)
     {
         _horizontal = context.ReadValue<Vector2>().x;
-  
-        
-        /*
-         Old code?
-        //Calculate the direction we want to move in and our desired velocity
-        float targetSpeed = _horizontal * data.runMaxSpeed;
-        
-        #region Calculate AccelRate
-        float accelRate;
-        //Gets an acceleration value based on if we are accelerating (includes turning) 
-        //or trying to decelerate (stop). As well as applying a multiplier if we're airborne.
-        if (lastOnGroundTime > 0)
-        {
-            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? data.runAccelAmount : data.runDeccelAmount;
-
-        }
-        else
-        {
-            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? data.runAccelAmount * data.accelInAir : data.runDeccelAmount * data.deccelInAir;
-        }
-        #endregion
-        
-        #region Conserve Momentum
-        //We won't slow the player down if they are moving in their desired direction but at a greater speed than their maxSpeed
-        if(data.doConserveMomentum && Mathf.Abs(rb.linearVelocity.x) > Mathf.Abs(targetSpeed) && Mathf.Sign(rb.linearVelocity.x) == Mathf.Sign(targetSpeed) && Mathf.Abs(targetSpeed) > 0.01f && lastOnGroundTime < 0)
-        {
-            //Prevent any deceleration from happening, or in other words conserve are current momentum
-            //You could experiment with allowing for the player to slightly increae their speed whilst in this "state"
-            accelRate = 0; 
-        }
-        #endregion
-        
-        //Calculate difference between current velocity and desired velocity
-        float speedDif = targetSpeed - rb.linearVelocity.x;
-        
-        //Calculate force along x-axis to apply to thr player
-        _horizontal = speedDif * accelRate;
-        */
-        
     }
     
+    private void Dash(InputAction.CallbackContext context)
+    {
+        if (context.performed && canDash)
+        {
+            StartCoroutine(DashCoroutine());
+        }
+    }
 
+    private IEnumerator DashCoroutine()
+    {
+        canDash = false;
+        isDashing = true;
+        trailRenderer.emitting = true;
+        
+        //float dashDirection = isFacingRight ? -1 : 1;
+        
+        rb.linearVelocity = new Vector2(_horizontal * dashSpeed, rb.linearVelocity.y); //Dash Movement
+        
+        yield return new WaitForSeconds(dashDuration);
+        
+        //return to normal speed, bool, trailRenderer
+        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        isDashing = false;
+        trailRenderer.emitting = false;
+        
+        //wait dashCoolDown for next Dash
+        yield return new WaitForSeconds(dashCooldown);
+        canDash = true;
+    }
+    
     private void Jump(InputAction.CallbackContext context)
     {
         if (jumpsRemaining > 0)
@@ -266,6 +234,41 @@ public class PlayerController : MonoBehaviour
             
             Invoke(nameof(CancelWallJump), wallJumpTime + 0.1f); //Wall Jump = 0.5f -- JumpAgain = 0.6f
         }
+    }
+    
+    private void ProcessWallSlide()
+    {
+        //Not on ground & On A wall e quando il movimento è !=0
+        if (!isGrounded & WallCheck() & _horizontal !=0)
+        {
+            isWallSliding = true;
+            rb.linearVelocity = new Vector2(rb.linearVelocityX, Mathf.Max(rb.linearVelocityY, -wallSlideSpeed)); //caps fall rate 
+        }
+        else
+        {
+            isWallSliding = false;
+        }
+    }
+
+    private void ProcessWallJump()
+    {
+        if (isWallSliding)
+        {
+            isWallJumping = false;
+            wallJumpDirection = transform.localScale.x; //walljump direction, negative value for player walljump in opposite direction
+            wallJumpTimer = wallJumpTime;
+            
+            CancelInvoke(nameof(CancelWallJump));
+        }
+        else if (wallJumpTimer > 0)
+        {
+            wallJumpTimer -= Time.deltaTime;
+        }
+    }
+
+    private void CancelWallJump()
+    {
+        isWallJumping = false;
     }
 
     private void Turn()
