@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4576298493693544781}
   - component: {fileID: 7352585756594294497}
   - component: {fileID: 1724998546257397403}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: SmokeFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4845,7 +4845,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4075283598169701982}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: GroundCheck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4887,7 +4887,7 @@ GameObject:
   - component: {fileID: 2845854978111591504}
   - component: {fileID: 3174699719808577997}
   - component: {fileID: 2838799958031610574}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -5063,7 +5063,7 @@ MonoBehaviour:
   smokeFX: {fileID: 7352585756594294497}
   walkSpeed: 5
   dashSpeed: 20
-  dashDuration: 0.1
+  dashDuration: 0.25
   dashCooldown: 0.1
   jumpForce: 9
   maxJumps: 2
@@ -5361,7 +5361,7 @@ GameObject:
   - component: {fileID: 1541133168111423125}
   - component: {fileID: 1436591233641151019}
   - component: {fileID: 1464380057044918238}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: LoadCircle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5434,7 +5434,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3337564218451811683}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: WallCheck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5469,7 +5469,7 @@ GameObject:
   - component: {fileID: 6441075705304497751}
   - component: {fileID: 6533698834150660269}
   - component: {fileID: 4408630233437141026}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: LoadCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}

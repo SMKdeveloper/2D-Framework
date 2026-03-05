@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,6 +13,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] Rigidbody2D rb;
     public Animator animator;
     public ParticleSystem smokeFX;
+    private BoxCollider2D playerCollider;
     [Header("Player Settings")]
     //[SerializeField] string playerName = "Bob";
     
@@ -60,7 +62,6 @@ public class PlayerController : MonoBehaviour
     
     [Header("Platform Check")]
     public bool isOnPlatform;
-    public Rigidbody2D platformRb;
     
     #region STATE PARAMETERS
     //Variables control the various actions the player can perform at any time.
@@ -86,6 +87,7 @@ public class PlayerController : MonoBehaviour
         _actions.Player.Move.performed += Movement;
         _actions.Player.Jump.performed += Jump;
         _actions.Player.Dash.performed += Dash;
+        _actions.Player.DropPlat.performed += DropDown;
         //check di quando l'azione smette di essere eseguita
         _actions.Player.Move.canceled += Movement;
         _actions.Player.Jump.canceled += Jump;
@@ -106,6 +108,7 @@ public class PlayerController : MonoBehaviour
     {
         isFacingRight = true;
         trailRenderer = GetComponent<TrailRenderer>();
+        playerCollider = GetComponent<BoxCollider2D>();
     }
 
     private void Update()
@@ -127,19 +130,13 @@ public class PlayerController : MonoBehaviour
         ProcessGravity();
         ProcessWallSlide();
         ProcessWallJump();
-        if (isOnPlatform)
-        {
-            //if player is on platform, add platform linear velocity
-            rb.linearVelocity = new Vector2((_horizontal * walkSpeed)+platformRb.linearVelocityX,rb.linearVelocity.y);
-        }
-        else
-        {
+        
             if (!isWallJumping)
             {
                 rb.linearVelocity = new Vector2(_horizontal * walkSpeed,rb.linearVelocity.y);
                 Turn();
             }
-        }
+        
     }
     
     private void ProcessGravity()
@@ -171,6 +168,7 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator DashCoroutine()
     {
+        Physics.IgnoreLayerCollision(7,8, true); //iframe on Dash
         canDash = false;
         isDashing = true;
         trailRenderer.emitting = true;
@@ -185,12 +183,45 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
         isDashing = false;
         trailRenderer.emitting = false;
+        Physics.IgnoreLayerCollision(7,8, false);
         
         //wait dashCoolDown for next Dash
         yield return new WaitForSeconds(dashCooldown);
         canDash = true;
     }
-    
+
+    private void DropDown(InputAction.CallbackContext context)
+    {
+        if (context.performed && isGrounded && isOnPlatform && playerCollider.enabled)
+        {
+            //Coroutine Dropping
+            StartCoroutine(DisablePlayerCollider(0.25f));
+        }
+    }
+
+    private IEnumerator DisablePlayerCollider(float disableTime)
+    {
+        playerCollider.enabled = false;
+        yield return new WaitForSeconds(disableTime);
+        playerCollider.enabled = true;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Platform"))
+        {
+            isOnPlatform = true;
+        }
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Platform"))
+        {
+            isOnPlatform = false;
+        }
+    }
+
     private void Jump(InputAction.CallbackContext context)
     {
         if (jumpsRemaining > 0)
