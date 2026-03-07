@@ -6023,59 +6023,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: -20}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &846192198
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 846192200}
-  - component: {fileID: 846192199}
-  m_Layer: 0
-  m_Name: GameController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &846192199
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 846192198}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b8b0e33102d67d4795ef8ba93d2c4c6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameController
-  progressSlider: {fileID: 1088912671}
-  player: {fileID: 166445570}
-  loadCanvas: {fileID: 652052852}
-  levels:
-  - {fileID: 690260396}
-  - {fileID: 635003391}
-  gameOverScreen: {fileID: 2067946184}
-  survivedText: {fileID: 1357875751}
-  restartButton: {fileID: 718046869}
---- !u!4 &846192200
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 846192198}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.982, y: -2.77639, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &856664520
 GameObject:
   m_ObjectHideFlags: 0
@@ -9053,6 +9000,95 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2129915961}
   m_CullTransparentMesh: 1
+--- !u!1001 &7482742434068096443
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2219218296689238513, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_Name
+      value: GameController
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.982
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.77639
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376983548528076249, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: player
+      value: 
+      objectReference: {fileID: 166445570}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: loadCanvas
+      value: 
+      objectReference: {fileID: 652052852}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: survivedText
+      value: 
+      objectReference: {fileID: 1357875751}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: restartButton
+      value: 
+      objectReference: {fileID: 718046869}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: gameOverScreen
+      value: 
+      objectReference: {fileID: 2067946184}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: progressSlider
+      value: 
+      objectReference: {fileID: 1088912671}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: 'levels.Array.data[0]'
+      value: 
+      objectReference: {fileID: 690260396}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: 'levels.Array.data[1]'
+      value: 
+      objectReference: {fileID: 635003391}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
 --- !u!1001 &8556268006809813497
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9135,7 +9171,7 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 72625573}
   - {fileID: 8556268006809813497}
-  - {fileID: 846192200}
+  - {fileID: 7482742434068096443}
   - {fileID: 877871592}
   - {fileID: 856664523}
   - {fileID: 2024855921}

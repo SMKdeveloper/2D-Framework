@@ -6,20 +6,24 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     //Scriptable object which holds all the player's movement parameters.
-    public PlayerTypeData data;
+    public PlayerTypeData data; //NOT USED AT THE MOMENT
     private InputSystem_Actions _actions;
     
     [Header("Player Component References")]
     [SerializeField] Rigidbody2D rb;
     public Animator animator;
-    public ParticleSystem smokeFX;
     private BoxCollider2D playerCollider;
+    //particle System
+    [SerializeField] ParticleSystem smokeFX;
+    [SerializeField] ParticleSystem runFX;
+    
     [Header("Player Settings")]
     //[SerializeField] string playerName = "Bob";
     
     [Header("Movement Setting")]
-    [SerializeField] float walkSpeed = 5f;
+    [SerializeField] float moveSpeed = 5f;
     private float _horizontal;
+    private float speedMultiplier = 1f;
     
     [Header("Dash Settings")]
     [SerializeField] float dashSpeed = 20f;
@@ -109,6 +113,8 @@ public class PlayerController : MonoBehaviour
         isFacingRight = true;
         trailRenderer = GetComponent<TrailRenderer>();
         playerCollider = GetComponent<BoxCollider2D>();
+        //testa e vedere se tenere
+        SpeedBoostItem.onSpeedBoost += StartSpeedBoost;
     }
 
     private void Update()
@@ -133,7 +139,7 @@ public class PlayerController : MonoBehaviour
         
             if (!isWallJumping)
             {
-                rb.linearVelocity = new Vector2(_horizontal * walkSpeed,rb.linearVelocity.y);
+                rb.linearVelocity = new Vector2(_horizontal * moveSpeed * speedMultiplier,rb.linearVelocity.y);
                 Turn();
             }
         
@@ -156,6 +162,20 @@ public class PlayerController : MonoBehaviour
     private void Movement(InputAction.CallbackContext context)
     {
         _horizontal = context.ReadValue<Vector2>().x;
+    }
+
+    void StartSpeedBoost(float multiplier)
+    {
+        StartCoroutine(SpeedBoostCoroutine(multiplier));
+    }
+    
+    private IEnumerator SpeedBoostCoroutine(float multiplier)
+    {
+        speedMultiplier = multiplier;
+        runFX.Play(); //particles
+        yield return new WaitForSeconds(2f);
+        speedMultiplier = 1f;
+        runFX.Stop(); //particles
     }
     
     private void Dash(InputAction.CallbackContext context)
@@ -205,7 +225,7 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(disableTime);
         playerCollider.enabled = true;
     }
-
+    //Eventi collisione
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Platform"))
@@ -310,6 +330,7 @@ public class PlayerController : MonoBehaviour
             Vector3 ls = transform.localScale;
             ls.x *= -1f;
             transform.localScale = ls;
+            runFX.transform.localScale = ls; //flip particle
             
             if (rb.linearVelocityY == 0)
             {

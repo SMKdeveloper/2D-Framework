@@ -27,6 +27,7 @@ public class PlayerHealth : MonoBehaviour
         Enemy enemy = collision.GetComponent<Enemy>();
         if (enemy)
         {
+            //SoundEffectManager.Play("PlayerHit"); in caso volessimo aggiungere un suono
             TakeDamage(enemy.damage);
         }
         Trap trap = collision.GetComponent<Trap>();
