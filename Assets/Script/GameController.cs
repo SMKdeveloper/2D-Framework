@@ -75,7 +75,6 @@ public class GameController : MonoBehaviour
         if (survivedLevelCount != 1) survivedText.text += "S";
         //pause game when Game Over is on
         Time.timeScale = 0;
-        
     }
 
     public void ResetGame()
