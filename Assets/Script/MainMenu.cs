@@ -5,20 +5,32 @@ using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
-    [SerializeField] Button startButton, musicSwitch, exitButton;
-    
+    [SerializeField] Button startButton, optionButton, exitButton, backButton;
+    [SerializeField] Canvas menuCanvasGroup, settingsCanvasGroup;
     [SerializeField] string levelToLoad;
 
     private void Start()
     {
+        
         startButton.onClick.AddListener(StartGame);
-        musicSwitch.onClick.AddListener(SwitchAudio);
+        optionButton.onClick.AddListener(OpenSetting);
         exitButton.onClick.AddListener(CloseGame);
+        backButton.onClick.AddListener(CloseSetting);
+        
+        //setting the canvas
+        menuCanvasGroup.gameObject.SetActive(true);
+        settingsCanvasGroup.gameObject.SetActive(false);
     }
 
     private void StartGame()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1); //aggiunere al prossimo livello
+        SceneController.Instance
+            .NewTransition()
+            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.Level)
+            .Unload(SceneDatabase.Slots.Menu)
+            .WithOverlay()
+            .WithClearUnusedAssets()
+            .Perform();
     }
 
     private void CloseGame()
@@ -27,8 +39,15 @@ public class MainMenu : MonoBehaviour
         Debug.Log("Game is quitting"); // This will not be seen in the build
     }
 
-    private void SwitchAudio()
+    private void OpenSetting()
     {
-        
+        settingsCanvasGroup.gameObject.SetActive(true);
+        menuCanvasGroup.gameObject.SetActive(false);
+    }
+
+    private void CloseSetting()
+    {
+        settingsCanvasGroup.gameObject.SetActive(false);
+        menuCanvasGroup.gameObject.SetActive(true);
     }
 }
