@@ -32,7 +32,7 @@ public class GameController : MonoBehaviour
     }
     void OnEnable()
     {
-        //attivare InputSystem Player
+        //attivare InputSystem 
         _actions.UI.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
         _actions.UI.OpenOption.performed += OpenOption;
@@ -44,7 +44,7 @@ public class GameController : MonoBehaviour
 
     void OnDisable()
     {
-        //disattivare InputSystem Player
+        //disattivare InputSystem 
         _actions.UI.Disable();
         //Quando l' [Nome] viene performata un metodo viene dissociato
         _actions.UI.OpenOption.performed -= OpenOption;
@@ -139,7 +139,5 @@ public class GameController : MonoBehaviour
             .WithOverlay()
             .Perform();
         //OnReset?.Invoke();
-        //unpause game when Game Over is on
-        Time.timeScale = 1;
     }
 }
