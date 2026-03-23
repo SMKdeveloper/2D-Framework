@@ -6,23 +6,20 @@ public class MusicManager : MonoBehaviour
     private static MusicManager Instance;
     private AudioSource audioSource;
     public AudioClip backgroundMusic;
-    [SerializeField] private Slider musicSlider;
+    public float backgroundVolume = 0.3f; //Deve essere compreso tra 0 e 1
 
+    //Singleton Logic
     private void Awake()
     {
         //ci assicuriamo che ci sia sempre un manager e che non venga distrutto al cambio scena
-        if (Instance == null)
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-            audioSource = GetComponent<AudioSource>();
-            DontDestroyOnLoad(gameObject);
+            Destroy(gameObject);
+            return;
         }
-        else
-        {
-            {
-                Destroy(gameObject);
-            }
-        }
+        Instance = this;
+        audioSource = GetComponent<AudioSource>();
+        audioSource.volume = backgroundVolume;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -33,9 +30,6 @@ public class MusicManager : MonoBehaviour
         {
             PlayBackgroundMusic(false, backgroundMusic);
         }
-        
-        //funzionamento slider per selezione del volume background
-        musicSlider.onValueChanged.AddListener(delegate { SetVolume(musicSlider.value); });
     }
 
     public void PlayBackgroundMusic(bool resetSong, AudioClip audioClip = null) // =null makes the parameter optional

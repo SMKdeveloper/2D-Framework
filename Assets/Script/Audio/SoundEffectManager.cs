@@ -12,17 +12,14 @@ public class SoundEffectManager : MonoBehaviour
     private void Awake()
     {
         //ci assicuriamo che ci sia sempre un manager e che non venga distrutto al cambio scena
-        if (Instance == null)
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-            audioSource = GetComponent<AudioSource>();
-            soundEffectLibrary = GetComponent<SoundEffectLibrary>();
-            DontDestroyOnLoad(gameObject);
+            Destroy(gameObject);
+            return;
         }
-        else
-        {
-            Destroy(this.gameObject);
-        }
+        Instance = this;
+        audioSource = GetComponent<AudioSource>();
+        soundEffectLibrary = GetComponent<SoundEffectLibrary>();
     }
 
     void Start()

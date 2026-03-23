@@ -1,53 +1,93 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
-
 
 public class MainMenu : MonoBehaviour
 {
-    [SerializeField] Button startButton, optionButton, exitButton, backButton;
-    [SerializeField] Canvas menuCanvasGroup, settingsCanvasGroup;
-    [SerializeField] string levelToLoad;
+    [SerializeField] Button startButton, optionButton, exitButton, backButton, confirmButton, backMenuButton; //i due Backbutton fanno la stessa cosa cercare di unire il metodo
+    [SerializeField] Canvas menuCanvasGroup, settingsCanvasGroup, tutorialCanvasGroup;
+    [SerializeField] private Slider musicSlider;
+    [SerializeField] private Toggle tutorialToggle;
 
     private void Start()
     {
-        
-        startButton.onClick.AddListener(StartGame);
+        //Inizializza bottoni Main Menu
+        startButton.onClick.AddListener(WantTutorial);
         optionButton.onClick.AddListener(OpenSetting);
         exitButton.onClick.AddListener(CloseGame);
+        //Inizializza bottoni Setting
         backButton.onClick.AddListener(CloseSetting);
+        //inizializza bottoni Tutorial
+        confirmButton.onClick.AddListener(StartGame);
+        backMenuButton.onClick.AddListener(CloseTutorial);
         
         //setting the canvas
         menuCanvasGroup.gameObject.SetActive(true);
         settingsCanvasGroup.gameObject.SetActive(false);
+        tutorialCanvasGroup.gameObject.SetActive(false);
     }
 
+    private void WantTutorial()
+    {
+        SoundEffectManager.Play("ButtonClick"); 
+        //Implementare TUTORIAL CHECK
+        tutorialCanvasGroup.gameObject.SetActive(true);
+    }
     private void StartGame()
     {
-        SceneController.Instance
-            .NewTransition()
-            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.Level)
-            .Unload(SceneDatabase.Slots.Menu)
-            .WithOverlay()
-            .WithClearUnusedAssets()
-            .Perform();
+        SoundEffectManager.Play("ButtonClick");
+        if (tutorialToggle.isOn)
+        {
+            //Inizia Livello tutorial
+            SceneController.Instance
+                .NewTransition()
+                .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.Tutorial)
+                .Unload(SceneDatabase.Slots.Menu)
+                .WithOverlay()
+                .WithClearUnusedAssets()
+                .Perform();
+        }
+        else
+        {
+            //Inizia Livello senza tutorial
+            SceneController.Instance
+                .NewTransition()
+                .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.Level)
+                .Unload(SceneDatabase.Slots.Menu)
+                .WithOverlay()
+                .WithClearUnusedAssets()
+                .Perform();
+        }
+        
     }
 
     private void CloseGame()
     {
+        SoundEffectManager.Play("ButtonClick");
         Application.Quit();
         Debug.Log("Game is quitting"); // This will not be seen in the build
     }
 
     private void OpenSetting()
     {
+        SoundEffectManager.Play("ButtonClick");
         settingsCanvasGroup.gameObject.SetActive(true);
         menuCanvasGroup.gameObject.SetActive(false);
+        //funzionamento slider per selezione del volume background
+        musicSlider.onValueChanged.AddListener(delegate { MusicManager.SetVolume(musicSlider.value); });
+        
     }
 
     private void CloseSetting()
     {
+        SoundEffectManager.Play("ButtonClick");
         settingsCanvasGroup.gameObject.SetActive(false);
+        menuCanvasGroup.gameObject.SetActive(true);
+    }
+
+    private void CloseTutorial()
+    {
+        SoundEffectManager.Play("ButtonClick");
+        tutorialCanvasGroup.gameObject.SetActive(false);
         menuCanvasGroup.gameObject.SetActive(true);
     }
 }

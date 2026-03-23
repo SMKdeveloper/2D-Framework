@@ -148,6 +148,13 @@ MonoBehaviour:
     audioClips:
     - {fileID: 8300000, guid: 914464f14f6f8e3479c8d31489c3a5c0, type: 3}
     - {fileID: 8300000, guid: a4ace1f436f576b48807400c3baa64d8, type: 3}
+  - name: ButtonClick
+    audioClips:
+    - {fileID: 8300000, guid: 714b46908c1b5c54f9ff6bc194d26bf3, type: 3}
+    - {fileID: 8300000, guid: ccb59f86f567f5c4ea93d6ba3341ad47, type: 3}
+    - {fileID: 8300000, guid: 07617666eef22c5468691e63a981a4ee, type: 3}
+    - {fileID: 8300000, guid: 350b2165f94248c408719e1d571103e4, type: 3}
+    - {fileID: 8300000, guid: c0784c101c1af8246a897e0254210114, type: 3}
 --- !u!114 &5636691174814084170
 MonoBehaviour:
   m_ObjectHideFlags: 0

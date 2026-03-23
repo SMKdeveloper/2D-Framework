@@ -13,13 +13,21 @@ public class PlayerHealth : MonoBehaviour
     
     public static event Action onPlayerDied;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void OnEnable()
     {
-        ResetHealth();
-        
-        spriteRenderer = GetComponent<SpriteRenderer>();
         GameController.OnReset += ResetHealth;
         HealthItem.OnHealthCollect += Heal;
+    }
+
+    void OnDisable()
+    {
+        GameController.OnReset -= ResetHealth;
+        HealthItem.OnHealthCollect -= Heal;
+    }
+    void Start()
+    {
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        ResetHealth();
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -47,29 +55,37 @@ public class PlayerHealth : MonoBehaviour
             currentHealth = maxHealth;
         }
         //update UI
-        healthUI.UpdateHearths(currentHealth);
+        healthUI.UpdateHearts(currentHealth);
     }
 
     //damage methods
     private void TakeDamage(int damage)
     {
         currentHealth -= damage;
-        healthUI.UpdateHearths(currentHealth);
-
+        // Controllo sicurezza
+        if (healthUI != null)
+        {
+            healthUI.UpdateHearts(currentHealth);
+        }
         //flash red
         StartCoroutine(FlashRed());
         if (currentHealth <= 0)
         {
             //player is dead
-            onPlayerDied.Invoke();
+            onPlayerDied?.Invoke(); // L'uso di ?. evita crash se non ci sono ascoltatori
             Debug.Log("DIED");
         }
     }
 
     void ResetHealth()
     {
+        //controllo sicurezza
+        if (healthUI != null)
+        {
+            
+            healthUI.SetMaxHearts(maxHealth);
+        }
         currentHealth = maxHealth;
-        healthUI.SetMaxHearts(maxHealth);
     }
 
     private IEnumerator FlashRed()

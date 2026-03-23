@@ -13,7 +13,7 @@ public static class SceneDatabase
     {
         public const string MainMenu = "MainMenu";
         public const string Level = "Level1";
-        public const string Match = "Match";
+        public const string Tutorial = "Tutorial";
         public const string Shop = "Shop";
     }
 }

@@ -15,12 +15,21 @@ public class HealthUI : MonoBehaviour
     {
         foreach (Image heart in hearts)
         {
-            Destroy(heart.gameObject);
+            if (heart != null && heart.gameObject != null)
+            {
+                Destroy(heart.gameObject);
+            }
         }
         hearts.Clear();
 
         for (int i = 0; i < maxHearts; i++)
         {
+            // Check che il prefab esista prima di istanziarlo
+            if (heartPrefab == null) {
+                Debug.LogError("Heart Prefab non assegnato in HealthUI!");
+                return;
+            }
+            
             Image newHeart = Instantiate(heartPrefab, transform);
             newHeart.sprite = fullHeartSprite;
             newHeart.color = Color.red;
@@ -28,10 +37,12 @@ public class HealthUI : MonoBehaviour
         }
     }
 
-    public void UpdateHearths(int currentHealth)
+    public void UpdateHearts(int currentHealth) 
     {
         for (int i = 0; i < hearts.Count; i++)
         {
+            if (hearts[i] == null) continue; // Salta se il riferimento è perso
+
             if (i < currentHealth)
             {
                 hearts[i].sprite = fullHeartSprite;
@@ -42,7 +53,6 @@ public class HealthUI : MonoBehaviour
                 hearts[i].sprite = emptyHeartSprite;
                 hearts[i].color = Color.white; 
             }
-            
         }
     }
 }
