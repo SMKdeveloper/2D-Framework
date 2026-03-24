@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
-  m_Name: MyLanguagesTable Shared Data
+  m_Name: MenuUI Shared Data
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
-  m_TableCollectionName: MyLanguagesTable
+  m_TableCollectionName: MenuUI
   m_TableCollectionNameGuidString: 72674164a1e68d047bb40adf42fa999e
   m_Entries:
   - m_Id: 175377362944
@@ -25,6 +25,34 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 508933582848
     m_Key: MM_EXITGAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244664331284480
+    m_Key: SET_MUSIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244771835490304
+    m_Key: SET_BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 247765494804480
+    m_Key: T_REQUEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248295310897152
+    m_Key: T_CONFERMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248369671712768
+    m_Key: T_BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248470934794240
+    m_Key: T_CHECK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 250949130924032
+    m_Key: SET_LANGUAGES
     m_Metadata:
       m_Items: []
   m_Metadata:

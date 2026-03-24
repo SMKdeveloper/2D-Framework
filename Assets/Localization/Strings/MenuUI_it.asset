@@ -10,24 +10,52 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
-  m_Name: MyLanguagesTable_en
+  m_Name: MenuUI_it
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
   m_LocaleId:
-    m_Code: en
+    m_Code: it
   m_SharedData: {fileID: 11400000, guid: 72674164a1e68d047bb40adf42fa999e, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
   - m_Id: 175377362944
-    m_Localized: START GAME
+    m_Localized: INIZIA GIOCO
     m_Metadata:
       m_Items: []
   - m_Id: 436346957824
-    m_Localized: SETTINGS
+    m_Localized: OPZIONI
     m_Metadata:
       m_Items: []
   - m_Id: 508933582848
-    m_Localized: EXIT
+    m_Localized: ESCi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244664331284480
+    m_Localized: MUSICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244771835490304
+    m_Localized: INDIETRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 247765494804480
+    m_Localized: Vuoi avere un tutorial?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248295310897152
+    m_Localized: Conferma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248369671712768
+    m_Localized: Indietro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248470934794240
+    m_Localized: Esegui livello tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 250949130924032
+    m_Localized: Italiano
     m_Metadata:
       m_Items: []
   references:

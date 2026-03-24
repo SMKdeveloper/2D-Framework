@@ -16,7 +16,7 @@ MonoBehaviour:
   m_GUID: 683f39fb182d48740a6fb6f6410d7d30
   m_SerializeEntries:
   - m_GUID: 9b5f2e8842983f74a8982ae294195b46
-    m_Address: MyLanguagesTable_en
+    m_Address: MenuUI_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
