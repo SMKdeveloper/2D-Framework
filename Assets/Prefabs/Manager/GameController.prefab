@@ -47,9 +47,3 @@ MonoBehaviour:
   progressSlider: {fileID: 0}
   player: {fileID: 0}
   loadCanvas: {fileID: 0}
-  levels:
-  - {fileID: 0}
-  - {fileID: 0}
-  gameOverScreen: {fileID: 0}
-  survivedText: {fileID: 0}
-  restartButton: {fileID: 0}

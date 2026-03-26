@@ -52,7 +52,7 @@ public class HoldToLoadLevel : MonoBehaviour
             if (holtTimer >= holdDuration)
             {
                 //Load Next Level
-                onHoldComplete.Invoke();
+                if (onHoldComplete != null) onHoldComplete.Invoke();
             }
         }
     }

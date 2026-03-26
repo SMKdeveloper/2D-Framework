@@ -1,29 +1,19 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class GameController : MonoBehaviour
 {
+    [SerializeField] public String nextLevel;
     private int progressAmount;
-    public Slider progressSlider;
+    public Slider progressSlider; //delete
     
-    //Lasciarli in UI o creare menu?
-    [SerializeField] private Slider musicSlider, sfxSlider;
-
-    //reafactor?
-    public GameObject player;
-    public GameObject loadCanvas;
- 
     private InputSystem_Actions _actions;
-    //OptionCanvas Component
-    [SerializeField] private Canvas OptionCanvas;
-    [SerializeField] private Button exitButton, goToMenuButton, closeOption;
+   
     
-    //GameOverScreen component // make a gameover manager?
-    [SerializeField] private Canvas gameOverScreen;
-    public Button restartButton;
-
+    
     public static event Action OnReset;
 
     void Awake()
@@ -36,10 +26,12 @@ public class GameController : MonoBehaviour
         _actions.UI.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
         _actions.UI.OpenOption.performed += OpenOption;
-        
+
+        HoldToLoadLevel.onHoldComplete += NextLevel;
         Gem.onGemCollect += IncreaseProgressAmount;
         PlayerHealth.onPlayerDied += GameOverScreen;
     }
+
 
 
     void OnDisable()
@@ -49,33 +41,23 @@ public class GameController : MonoBehaviour
         //Quando l' [Nome] viene performata un metodo viene dissociato
         _actions.UI.OpenOption.performed -= OpenOption;
         
+        HoldToLoadLevel.onHoldComplete -= NextLevel;
         Gem.onGemCollect -= IncreaseProgressAmount;
         PlayerHealth.onPlayerDied -= GameOverScreen;
     }
-    
-    void OnDestroy() 
+    private void NextLevel()
     {
-        Gem.onGemCollect -= IncreaseProgressAmount;
-        PlayerHealth.onPlayerDied -= GameOverScreen;
+        SceneController.Instance
+            .NewTransition()
+            .Load(SceneDatabase.Slots.SessionContent, nextLevel)
+            .WithOverlay()
+            .Perform();
     }
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         progressAmount = 0;
-        loadCanvas.SetActive(false);
-        //GAME OVER INIT 
-        gameOverScreen.gameObject.SetActive(false);
-        //Option canvas init
-        OptionCanvas.gameObject.SetActive(false);
-        
-        //Listeners
-        restartButton.onClick.AddListener(ResetGame);
-        closeOption.onClick.AddListener(CloseOption);
-        goToMenuButton.onClick.AddListener(GoToMenu);
-        //audioslider initiate
-        musicSlider.onValueChanged.AddListener(delegate { MusicManager.SetVolume(musicSlider.value); });
-        sfxSlider.onValueChanged.AddListener(delegate {SoundEffectManager.SetVolume(sfxSlider.value); });
     }
 
     void IncreaseProgressAmount(int amount)
@@ -85,7 +67,6 @@ public class GameController : MonoBehaviour
         if (progressAmount >= 100)
         {
             //levelcomplete
-            loadCanvas.SetActive(true);
             Debug.Log("Level Complete");
         }
     }
@@ -93,51 +74,28 @@ public class GameController : MonoBehaviour
     //metodi per UI Opzioni
     private void OpenOption(InputAction.CallbackContext context)
     {
-        OptionCanvas.gameObject.SetActive(true);
-    }
-
-    //chiuse opzioni / canvas 
-    private void CloseOption()
-    {
-        OptionCanvas.gameObject.SetActive(false);
-    }
-
-    private void GoToMenu()
-    {
-        SceneController.Instance
-            .NewTransition()
-            .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.MainMenu)
-            .Unload(SceneDatabase.Slots.Session)
-            .WithOverlay()
-            .WithClearUnusedAssets()
-            .Perform();
+        if (UIController.Instance != null)
+        {
+            UIController.Instance.OpenSetting();
+        }
+        else
+        {
+            Debug.Log("UIController mancante");
+        }
     }
     
     //Metodi gestione Game over
     void GameOverScreen()
     {
-        if (gameOverScreen != null) 
+        if (UIController.Instance != null)
         {
-            gameOverScreen.gameObject.SetActive(true);
-            //pause game when Game Over is on
-            Time.timeScale = 0;
+            UIController.Instance.GameOverScreen();
         }
-        else 
+        else
         {
-            Debug.LogError("Il riferimento a GameOverScreen è nullo!");
+            Debug.Log("UIController mancante");
         }
+        
     }
 
-    private void ResetGame()
-    {
-        //string currentSceneName = SceneManager.GetActiveScene().name; 
-        gameOverScreen.gameObject.SetActive(false);
-        //reset livello
-        SceneController.Instance
-            .NewTransition()
-            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.Tutorial)
-            .WithOverlay()
-            .Perform();
-        //OnReset?.Invoke();
-    }
 }

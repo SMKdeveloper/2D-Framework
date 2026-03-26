@@ -58,6 +58,14 @@ MonoBehaviour:
     m_Localized: Italiano
     m_Metadata:
       m_Items: []
+  - m_Id: 595574421073920
+    m_Localized: Muoviti con WASD or LS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 596475495985152
+    m_Localized: Salta con Spazio o X
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

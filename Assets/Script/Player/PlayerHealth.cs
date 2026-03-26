@@ -82,8 +82,11 @@ public class PlayerHealth : MonoBehaviour
         //controllo sicurezza
         if (healthUI != null)
         {
-            
             healthUI.SetMaxHearts(maxHealth);
+        }
+        else
+        {
+            Debug.Log("No health found");
         }
         currentHealth = maxHealth;
     }

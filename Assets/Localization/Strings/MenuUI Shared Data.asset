@@ -55,6 +55,14 @@ MonoBehaviour:
     m_Key: SET_LANGUAGES
     m_Metadata:
       m_Items: []
+  - m_Id: 595574421073920
+    m_Key: LVL_T_TEXT1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 596475495985152
+    m_Key: LVL_T_TEXT2
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -58,6 +58,14 @@ MonoBehaviour:
     m_Localized: English
     m_Metadata:
       m_Items: []
+  - m_Id: 595574421073920
+    m_Localized: You can move with WASD or LS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 596475495985152
+    m_Localized: You can JUMP with SPACE or X
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

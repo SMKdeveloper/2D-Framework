@@ -46,6 +46,7 @@ public class SceneController : MonoBehaviour
 
    private IEnumerator ChangeSceneRoutine(SceneTransitionPlan plan)
    {
+      //FADE IN nel caso sia stata richiesta la transizione
       if (plan.Overlay)
       {
          yield return loadingOverlay.FadeInBlack();
@@ -68,6 +69,7 @@ public class SceneController : MonoBehaviour
          yield return LoadAdditiveRoutine(kvp.Key, kvp.Value, plan.ActiveSceneName == kvp.Value);
       }
 
+      //FADE OUT nel caso sia stata richiesta la transizione
       if (plan.Overlay)
       {
          yield return loadingOverlay.FadeOutBlack();

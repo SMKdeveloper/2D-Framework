@@ -9,7 +9,7 @@ public class CoreManager : MonoBehaviour
         //Load Evertything like AudioMangers, Save System
         SceneController.Instance
             .NewTransition()
-            .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.MainMenu)
+            .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial)
             .WithOverlay()
             .Perform();
     }
