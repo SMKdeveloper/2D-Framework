@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -5,6 +6,10 @@ using UnityEngine.SceneManagement;
 public class EnterPlace : MonoBehaviour
 {
     private InputSystem_Actions _actions;
+    
+    [SerializeField] private String sceneName;
+    
+    public static event Action onEnterPlace;
     
     void Awake()
     {
@@ -33,6 +38,7 @@ public class EnterPlace : MonoBehaviour
 
     private void EnterLevel(InputAction.CallbackContext obj)
     {
-        SceneManager.LoadScene("Church");
+        onEnterPlace.Invoke();
+        
     }
 }

@@ -51,6 +51,7 @@ public class HoldToLoadLevel : MonoBehaviour
             fillCircle.fillAmount =  holtTimer / holdDuration;
             if (holtTimer >= holdDuration)
             {
+                //hold complted
                 //Load Next Level
                 if (onHoldComplete != null) onHoldComplete.Invoke();
             }

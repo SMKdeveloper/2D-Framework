@@ -15,13 +15,11 @@ public class PlayerHealth : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void OnEnable()
     {
-        GameController.OnReset += ResetHealth;
         HealthItem.OnHealthCollect += Heal;
     }
 
     void OnDisable()
     {
-        GameController.OnReset -= ResetHealth;
         HealthItem.OnHealthCollect -= Heal;
     }
     void Start()
@@ -77,7 +75,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    void ResetHealth()
+    public void ResetHealth()
     {
         //controllo sicurezza
         if (healthUI != null)

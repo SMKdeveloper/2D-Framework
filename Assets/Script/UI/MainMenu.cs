@@ -52,7 +52,7 @@ public class MainMenu : MonoBehaviour
             //Inizia Livello tutorial
             SceneController.Instance
                 .NewTransition()
-                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial)
+                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Level)
                 .Unload(SceneDatabase.Slots.Menu)
                 .WithClearUnusedAssets()
                 .WithOverlay()

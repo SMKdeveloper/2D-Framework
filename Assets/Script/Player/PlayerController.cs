@@ -1,10 +1,26 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    #region Singleton
+ 
+    public static PlayerController Instance;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        _actions = new InputSystem_Actions();
+        rb = GetComponent<Rigidbody2D>(); 
+    }
+    #endregion
+    
     //Scriptable object which holds all the player's movement parameters.
     public PlayerTypeData data; //NOT USED AT THE MOMENT
     private InputSystem_Actions _actions;
@@ -77,12 +93,6 @@ public class PlayerController : MonoBehaviour
     private bool isWallJumping;
     #endregion
     
-    void Awake()
-    {
-        _actions = new InputSystem_Actions();
-        rb = GetComponent<Rigidbody2D>(); 
-    }
-
     void OnEnable()
     {
         //attivare InputSystem Player
@@ -115,11 +125,6 @@ public class PlayerController : MonoBehaviour
         playerCollider = GetComponent<BoxCollider2D>();
         //testa e vedere se tenere
         SpeedBoostItem.onSpeedBoost += StartSpeedBoost;
-    }
-
-    private void Update()
-    {
-     
     }
 
     private void FixedUpdate()

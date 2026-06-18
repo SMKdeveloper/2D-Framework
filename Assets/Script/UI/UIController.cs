@@ -54,14 +54,13 @@ public class UIController : MonoBehaviour
     {
         //string currentSceneName = SceneManager.GetActiveScene().name; 
         gameOverScreen.gameObject.SetActive(false);
-        Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funzionano
+        Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funziona
         //reset livello
         SceneController.Instance
             .NewTransition()
             .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial)
             .WithOverlay()
             .Perform();
-        //OnReset?.Invoke();
     }
     private void GoToMenu()
     {

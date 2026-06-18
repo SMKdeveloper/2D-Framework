@@ -6,15 +6,16 @@ using UnityEngine.UI;
 
 public class GameController : MonoBehaviour
 {
+    [Header("LEVEL MANAGER")]
     [SerializeField] public String nextLevel;
+
+    [SerializeField] private Vector3 startPlayerPos;
+    //old code
     private int progressAmount;
     public Slider progressSlider; //delete
     
+    //INPUT
     private InputSystem_Actions _actions;
-   
-    
-    
-    public static event Action OnReset;
 
     void Awake()
     {
@@ -26,13 +27,12 @@ public class GameController : MonoBehaviour
         _actions.UI.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
         _actions.UI.OpenOption.performed += OpenOption;
+        EnterPlace.onEnterPlace += NextLevel;
+        //HoldToLoadLevel.onHoldComplete += NextLevel;
 
-        HoldToLoadLevel.onHoldComplete += NextLevel;
         Gem.onGemCollect += IncreaseProgressAmount;
         PlayerHealth.onPlayerDied += GameOverScreen;
     }
-
-
 
     void OnDisable()
     {
@@ -41,7 +41,8 @@ public class GameController : MonoBehaviour
         //Quando l' [Nome] viene performata un metodo viene dissociato
         _actions.UI.OpenOption.performed -= OpenOption;
         
-        HoldToLoadLevel.onHoldComplete -= NextLevel;
+        EnterPlace.onEnterPlace -= NextLevel;
+        //HoldToLoadLevel.onHoldComplete -= NextLevel;
         Gem.onGemCollect -= IncreaseProgressAmount;
         PlayerHealth.onPlayerDied -= GameOverScreen;
     }
@@ -49,8 +50,10 @@ public class GameController : MonoBehaviour
     {
         SceneController.Instance
             .NewTransition()
-            .Load(SceneDatabase.Slots.SessionContent, nextLevel)
+            .Unload(SceneDatabase.Slots.SessionContent)
+            .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Arena)
             .WithOverlay()
+            .WithClearUnusedAssets()
             .Perform();
     }
     
@@ -60,6 +63,7 @@ public class GameController : MonoBehaviour
         progressAmount = 0;
     }
 
+    
     void IncreaseProgressAmount(int amount)
     {
         progressAmount += amount;
