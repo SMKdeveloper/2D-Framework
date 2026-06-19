@@ -44,6 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b8b0e33102d67d4795ef8ba93d2c4c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameController
+  nextLevel: Arena
+  nextPlayerSpawnName: Spawn1
   progressSlider: {fileID: 0}
-  player: {fileID: 0}
-  loadCanvas: {fileID: 0}

@@ -1,15 +1,17 @@
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class GameController : MonoBehaviour
 {
+    public static GameController Instance;
+    
     [Header("LEVEL MANAGER")]
     [SerializeField] public String nextLevel;
 
-    [SerializeField] private Vector3 startPlayerPos;
+    public string nextPlayerSpawnName;
+    
     //old code
     private int progressAmount;
     public Slider progressSlider; //delete
@@ -19,6 +21,16 @@ public class GameController : MonoBehaviour
 
     void Awake()
     {
+        //Persistenza / Singleton
+        if (Instance == null)
+        {
+            Instance = this; DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+        
         _actions = new InputSystem_Actions();
     }
     void OnEnable()
@@ -27,7 +39,7 @@ public class GameController : MonoBehaviour
         _actions.UI.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
         _actions.UI.OpenOption.performed += OpenOption;
-        EnterPlace.onEnterPlace += NextLevel;
+  
         //HoldToLoadLevel.onHoldComplete += NextLevel;
 
         Gem.onGemCollect += IncreaseProgressAmount;
@@ -41,21 +53,12 @@ public class GameController : MonoBehaviour
         //Quando l' [Nome] viene performata un metodo viene dissociato
         _actions.UI.OpenOption.performed -= OpenOption;
         
-        EnterPlace.onEnterPlace -= NextLevel;
+
         //HoldToLoadLevel.onHoldComplete -= NextLevel;
         Gem.onGemCollect -= IncreaseProgressAmount;
         PlayerHealth.onPlayerDied -= GameOverScreen;
     }
-    private void NextLevel()
-    {
-        SceneController.Instance
-            .NewTransition()
-            .Unload(SceneDatabase.Slots.SessionContent)
-            .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Arena)
-            .WithOverlay()
-            .WithClearUnusedAssets()
-            .Perform();
-    }
+
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

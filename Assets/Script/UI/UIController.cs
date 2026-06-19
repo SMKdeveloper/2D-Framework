@@ -1,6 +1,8 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+//Controller dell'interfaccia grafica base del gioco
 public class UIController : MonoBehaviour
 {
     #region Singleton
@@ -52,13 +54,14 @@ public class UIController : MonoBehaviour
     }
     public void ResetGame()
     {
-        //string currentSceneName = SceneManager.GetActiveScene().name; 
+        string currentSceneName = SceneManager.GetActiveScene().name; 
         gameOverScreen.gameObject.SetActive(false);
         Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funziona
         //reset livello
         SceneController.Instance
             .NewTransition()
-            .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial)
+            .Unload(SceneDatabase.Slots.SessionContent)
+            .Load(SceneDatabase.Slots.SessionContent, currentSceneName)
             .WithOverlay()
             .Perform();
     }
@@ -66,8 +69,9 @@ public class UIController : MonoBehaviour
     {
         SceneController.Instance
             .NewTransition()
-            .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.MainMenu)
             .Unload(SceneDatabase.Slots.SessionContent)
+            .Unload(SceneDatabase.Slots.Session)
+            .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.MainMenu)
             .WithOverlay()
             .Perform();
     }

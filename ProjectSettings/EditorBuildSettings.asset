@@ -21,7 +21,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Level1.unity
     guid: e39a1f7c62738084492c0678901de202
   - enabled: 1
-    path: Assets/Scenes/INT/Arena.unity
+    path: Assets/Scenes/Arena.unity
     guid: 98fa57ba02690c24b9cd793d3b89e610
   - enabled: 1
     path: Assets/Scenes/SessionData.unity
