@@ -3,6 +3,12 @@ using UnityEngine;
 
 public class AudioManager : MonoBehaviour
 {
+    public static AudioManager Instance;
+    
+    [Header("Audio Sources")]
+    [SerializeField] private AudioSource bgMusicSource;
+    [SerializeField] private AudioSource sfxSource;
+    
     public SoundData[] sounds;
     public static AudioManager AudioInstance;
     

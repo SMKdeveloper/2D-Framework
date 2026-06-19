@@ -1,25 +1,31 @@
 using UnityEngine;
-using UnityEngine.UI;
 
+[RequireComponent(typeof(AudioSource))] // Evita che ti dimentichi di aggiungere l'AudioSource nell'Inspector
 public class MusicManager : MonoBehaviour
 {
-    private static MusicManager Instance;
+
+    public static MusicManager Instance { get; private set; }
+    
     private AudioSource audioSource;
     public AudioClip backgroundMusic;
-    public float backgroundVolume = 0.3f; //Deve essere compreso tra 0 e 1
+    
+    [Range(0f, 1f)] // Crea uno slider comodo nell'Inspector di Unity
+    public float backgroundVolume = 0.3f;
 
     //Singleton Logic
     private void Awake()
     {
-        //ci assicuriamo che ci sia sempre un manager e che non venga distrutto al cambio scena
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
         Instance = this;
+        DontDestroyOnLoad(gameObject); // FONDAMENTALE: mantiene la musica attiva tra le scene
+        
         audioSource = GetComponent<AudioSource>();
         audioSource.volume = backgroundVolume;
+        audioSource.loop = true; // Ci assicuriamo che la musica vada in loop
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -54,8 +60,9 @@ public class MusicManager : MonoBehaviour
         audioSource.Pause();
     }
 
-    public static void SetVolume(float volume)
+    public void SetVolume(float volume)
     {
-        Instance.audioSource.volume = volume;
+        backgroundVolume = volume;
+        audioSource.volume = volume;
     }
 }

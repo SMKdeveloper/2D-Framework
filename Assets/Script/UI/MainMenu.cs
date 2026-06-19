@@ -1,6 +1,4 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class MainMenu : MonoBehaviour
@@ -16,12 +14,14 @@ public class MainMenu : MonoBehaviour
         startButton.onClick.AddListener(WantTutorial);
         optionButton.onClick.AddListener(OpenSetting);
         exitButton.onClick.AddListener(CloseGame);
-        //Inizializza bottoni Setting
-        backButton.onClick.AddListener(CloseSetting);
+        //Inizializza bottoni backToMenu
+        backButton.onClick.AddListener(ReturnToMainMenu);
+        backMenuButton.onClick.AddListener(ReturnToMainMenu);
+        
         //languageSelector.onClick.AddListener(ChangeLanguage);
+       
         //inizializza bottoni Tutorial
         confirmButton.onClick.AddListener(StartGame);
-        backMenuButton.onClick.AddListener(CloseTutorial);
         
         //setting the canvas
         menuCanvasGroup.gameObject.SetActive(true);
@@ -36,25 +36,34 @@ public class MainMenu : MonoBehaviour
         SoundEffectManager.Play("ButtonClick"); 
         //Implementare TUTORIAL CHECK
         tutorialCanvasGroup.gameObject.SetActive(true);
+        
+        menuCanvasGroup.gameObject.SetActive(false); // Disattiva il menu principale per pulizia
     }
-    private void CloseTutorial()
+    
+    // Metodo UNIFICATO per tornare al menu principale da qualsiasi sotto-schermata
+    private void ReturnToMainMenu()
     {
         SoundEffectManager.Play("ButtonClick");
+        
+        // Spegne tutte le schermate secondarie
+        settingsCanvasGroup.gameObject.SetActive(false);
         tutorialCanvasGroup.gameObject.SetActive(false);
+        
+        // Riattiva il menu principale
         menuCanvasGroup.gameObject.SetActive(true);
     }
+
     
     private void StartGame()
     {
         SoundEffectManager.Play("ButtonClick");
         if (tutorialToggle.isOn)
         {
-            //Inizia Livello tutorial
+            // Inizia il Tutorial
             SceneController.Instance
                 .NewTransition()
                 .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
-                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Level)
-                
+                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial) 
                 .Unload(SceneDatabase.Slots.Menu)
                 .WithClearUnusedAssets()
                 .WithOverlay()
@@ -62,18 +71,16 @@ public class MainMenu : MonoBehaviour
         }
         else
         {
-            //Inizia Livello senza tutorial
+            // Salta il tutorial e va al Livello vero e proprio
             SceneController.Instance
                 .NewTransition()
                 .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
-                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial)
-                
+                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Level) 
                 .Unload(SceneDatabase.Slots.Menu)
                 .WithClearUnusedAssets()
                 .WithOverlay()
                 .Perform();
         }
-        
     }
 
 
@@ -83,16 +90,16 @@ public class MainMenu : MonoBehaviour
         SoundEffectManager.Play("ButtonClick");
         settingsCanvasGroup.gameObject.SetActive(true);
         menuCanvasGroup.gameObject.SetActive(false);
-        //funzionamento slider per selezione del volume background
-        musicSlider.onValueChanged.AddListener(delegate { MusicManager.SetVolume(musicSlider.value); });
         
-    }
-
-    private void CloseSetting()
-    {
-        SoundEffectManager.Play("ButtonClick");
-        settingsCanvasGroup.gameObject.SetActive(false);
-        menuCanvasGroup.gameObject.SetActive(true);
+        //funzionamento slider per selezione del volume background
+        if (MusicManager.Instance != null)
+        {
+            musicSlider.value = MusicManager.Instance.backgroundVolume;
+            
+            musicSlider.onValueChanged.RemoveAllListeners(); // Evita di aggiungere listener duplicati ogni volta che apri le opzioni
+            musicSlider.onValueChanged.AddListener(MusicManager.Instance.SetVolume);
+        }
+        
     }
     private void ChangeLanguage()
     {

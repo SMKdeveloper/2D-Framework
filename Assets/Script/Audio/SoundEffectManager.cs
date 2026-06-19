@@ -1,49 +1,50 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(AudioSource))]
+[RequireComponent(typeof(SoundEffectLibrary))]
 public class SoundEffectManager : MonoBehaviour
 {
-    private static SoundEffectManager Instance;
+    public static SoundEffectManager Instance { get; private set; }
     
-    private static AudioSource audioSource;
-    private static SoundEffectLibrary soundEffectLibrary;
-    [SerializeField] private Slider sfxSlider;
+    private AudioSource audioSource;
+    private SoundEffectLibrary soundEffectLibrary;
+    
+    
+    [Range(0f, 1f)] // Crea uno slider comodo nell'Inspector di Unity
+    public float sfxVolume = 0.3f;
 
     private void Awake()
     {
-        //ci assicuriamo che ci sia sempre un manager e che non venga distrutto al cambio scena
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
+        
         Instance = this;
+        DontDestroyOnLoad(gameObject); // Mantiene gli effetti sonori attivi tra le scene
+        
         audioSource = GetComponent<AudioSource>();
         soundEffectLibrary = GetComponent<SoundEffectLibrary>();
     }
 
-    void Start()
-    {
-        sfxSlider.onValueChanged.AddListener(delegate { OnValueChange(); });
-    }
 
     public static void Play(string soundName)
     {
-        AudioClip audioClip = soundEffectLibrary.GetRandomClip(soundName);
+        if (Instance == null) return;
+        
+        AudioClip audioClip = Instance.soundEffectLibrary.GetRandomClip(soundName);
         if (audioClip != null)
         {
-            audioSource.PlayOneShot(audioClip);
+            // PlayOneShot permette la sovrapposizione simultanea di più suoni
+            Instance.audioSource.PlayOneShot(audioClip);
         }
     }
 
-    public static void SetVolume(float volume)
+    public void SetVolume(float volume)
     {
+        sfxVolume = volume;
         audioSource.volume = volume;
-    }
-
-    //cambio del volume in base al valore dello slider
-    public void OnValueChange()
-    {
-        SetVolume(sfxSlider.value);
     }
 }

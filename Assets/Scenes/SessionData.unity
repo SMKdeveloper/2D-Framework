@@ -1248,7 +1248,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   musicSlider: {fileID: 403261653}
   sfxSlider: {fileID: 187184505}
-  OptionCanvas: {fileID: 1416332160}
+  optionCanvas: {fileID: 1416332160}
   exitButton: {fileID: 1900351933}
   goToMenuButton: {fileID: 1598410288}
   closeOption: {fileID: 1080552235}

@@ -21,13 +21,14 @@ public class UIController : MonoBehaviour
     }
     #endregion
     
-    //Lasciarli in UI o creare menu?
+    
     [SerializeField] private Slider musicSlider, sfxSlider;
+    
     //OptionCanvas Component
-    [SerializeField] public Canvas OptionCanvas;
+    [SerializeField] public Canvas optionCanvas;
     [SerializeField] private Button exitButton, goToMenuButton, closeOption;
     
-    //GameOverScreen component // make a gameover manager?
+    //GameOverScreen component
     [SerializeField] private Canvas gameOverScreen;
     public Button restartButton;
 
@@ -37,23 +38,36 @@ public class UIController : MonoBehaviour
         //GAME OVER INIT 
         gameOverScreen.gameObject.SetActive(false);
         //Option canvas init
-        OptionCanvas.gameObject.SetActive(false);
+        optionCanvas.gameObject.SetActive(false);
         
         //Listeners
         restartButton.onClick.AddListener(ResetGame);
         closeOption.onClick.AddListener(CloseOption);
         goToMenuButton.onClick.AddListener(GoToMenu);
         //audioslider initiate
-        musicSlider.onValueChanged.AddListener(delegate { MusicManager.SetVolume(musicSlider.value); });
-        sfxSlider.onValueChanged.AddListener(delegate {SoundEffectManager.SetVolume(sfxSlider.value); });
+        // Sincronizziamo gli slider con i volumi attuali all'avvio
+        if (MusicManager.Instance != null)
+        {
+            musicSlider.value = MusicManager.Instance.backgroundVolume;
+            musicSlider.onValueChanged.AddListener(MusicManager.Instance.SetVolume);
+        }
+
+        if (SoundEffectManager.Instance != null)
+        {
+            sfxSlider.value = SoundEffectManager.Instance.sfxVolume;
+            sfxSlider.onValueChanged.AddListener(SoundEffectManager.Instance.SetVolume);
+        }
     }
 
     public void OpenSetting()
     {
-        OptionCanvas.gameObject.SetActive(true);
+        optionCanvas.gameObject.SetActive(true);
+        SoundEffectManager.Play("ButtonClick");
     }
     public void ResetGame()
     {
+        SoundEffectManager.Play("ButtonClick");
+        
         string currentSceneName = SceneManager.GetActiveScene().name; 
         gameOverScreen.gameObject.SetActive(false);
         Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funziona
@@ -61,25 +75,32 @@ public class UIController : MonoBehaviour
         SceneController.Instance
             .NewTransition()
             .Unload(SceneDatabase.Slots.SessionContent)
+            .Unload(SceneDatabase.Slots.Session)
+            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession) 
             .Load(SceneDatabase.Slots.SessionContent, currentSceneName)
             .WithOverlay()
+            .WithClearUnusedAssets()
             .Perform();
     }
     private void GoToMenu()
     {
+        SoundEffectManager.Play("ButtonClick");
+        Time.timeScale = 1;
+        
         SceneController.Instance
             .NewTransition()
             .Unload(SceneDatabase.Slots.SessionContent)
             .Unload(SceneDatabase.Slots.Session)
             .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.MainMenu)
             .WithOverlay()
+            .WithClearUnusedAssets()
             .Perform();
     }
     
     //chiuse opzioni / canvas 
     private void CloseOption()
     {
-        OptionCanvas.gameObject.SetActive(false);
+        optionCanvas.gameObject.SetActive(false);
     }
     
     public void GameOverScreen()
@@ -88,7 +109,7 @@ public class UIController : MonoBehaviour
         if (gameOverScreen != null) 
         {
             gameOverScreen.gameObject.SetActive(true);
-            //pause game when Game Over is on
+            // Mette in pausa il gioco durante il Game Over
             Time.timeScale = 0;
         }
         else 
