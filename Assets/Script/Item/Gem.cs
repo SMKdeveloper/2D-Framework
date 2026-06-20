@@ -5,10 +5,10 @@ using UnityEngine;
 public class Gem : MonoBehaviour, IItem
 {
     public static event Action<int> onGemCollect;
-    public int worth = 5;
+    public int value = 5;
     public void Collect()
     {
-        onGemCollect.Invoke(worth);
+        onGemCollect.Invoke(value);
         SoundEffectManager.Play("Gem");
         Destroy(gameObject);
     }

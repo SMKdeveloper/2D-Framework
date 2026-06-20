@@ -1,17 +1,12 @@
 using UnityEngine;
 
+    /*Questo permette al giocatore di raccogliere gli oggetti facendo partire il giusto Collect di ogni IItem
+    * tramite eventi poi andranno a comunicare con le giuste classi vedi Gem - PlayerData
+     * speed - playercontroller
+     * health - player health
+    */
 public class Collector : MonoBehaviour
 {
-    private int money;
-    void OnEnable()
-    {
-        Gem.onGemCollect += UpdateWallet;
-    }
-
-    void OnDisable()
-    {
-        Gem.onGemCollect -= UpdateWallet;
-    }
     public void OnTriggerEnter2D(Collider2D collision)
     {
         IItem item = collision.gameObject.GetComponent<IItem>();
@@ -19,12 +14,5 @@ public class Collector : MonoBehaviour
         {
             item.Collect();
         }
-    }
-    
-    //METODI MONEY MANAGER
-    private void UpdateWallet(int value)
-    {
-        money += value;
-        Debug.Log("Wallet Updated: " + money);
     }
 }

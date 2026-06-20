@@ -46,6 +46,7 @@ public class EnterPlace : MonoBehaviour
         if (GameController.Instance != null)
         {
             GameController.Instance.nextPlayerSpawnName = nextSpawnName;
+            GameController.Instance.levelName = nextsceneName;
         }
         else
         {

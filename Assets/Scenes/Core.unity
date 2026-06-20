@@ -534,10 +534,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4388696240230531122, guid: cb2b0e9b8ab56164784751a613b9e2b9, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1494231831}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cb2b0e9b8ab56164784751a613b9e2b9, type: 3}
 --- !u!1 &1342907235
 GameObject:
@@ -571,19 +568,6 @@ Transform:
   - {fileID: 549068692}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1494231827 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4388696240230531122, guid: cb2b0e9b8ab56164784751a613b9e2b9, type: 3}
-  m_PrefabInstance: {fileID: 1125293545}
-  m_PrefabAsset: {fileID: 0}
---- !u!81 &1494231831
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1494231827}
-  m_Enabled: 1
 --- !u!1 &1604883370
 GameObject:
   m_ObjectHideFlags: 0

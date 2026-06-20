@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5491430535079946733}
   - component: {fileID: 1330431084475821929}
   - component: {fileID: 6617178406935365925}
+  - component: {fileID: 4379295599682351367}
   m_Layer: 0
   m_Name: MusicManager
   m_TagString: Untagged
@@ -144,3 +145,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   backgroundMusic: {fileID: 8300000, guid: d5d7994990817ce4fb7b6879332e609c, type: 3}
   backgroundVolume: 0.2
+--- !u!81 &4379295599682351367
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4388696240230531122}
+  m_Enabled: 1

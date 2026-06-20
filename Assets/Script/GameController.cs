@@ -1,22 +1,17 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
+
 
 public class GameController : MonoBehaviour
 {
     public static GameController Instance;
     
     [Header("LEVEL MANAGER")]
-    [SerializeField] public String nextLevel;
-
+    [SerializeField] public String levelName = "Level1"; //testare, il valore viene cambiato dall'enter place potrebbe causare errori
     public string nextPlayerSpawnName;
     
-    //old code
-    private int progressAmount;
-    public Slider progressSlider; //delete
-    
-    //INPUT
+    //INPUT for UI ELEMENT
     private InputSystem_Actions _actions;
 
     void Awake()
@@ -39,10 +34,7 @@ public class GameController : MonoBehaviour
         _actions.UI.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
         _actions.UI.OpenOption.performed += OpenOption;
-  
-        //HoldToLoadLevel.onHoldComplete += NextLevel;
-
-        Gem.onGemCollect += IncreaseProgressAmount;
+        
         PlayerHealth.onPlayerDied += GameOverScreen;
     }
 
@@ -53,29 +45,7 @@ public class GameController : MonoBehaviour
         //Quando l' [Nome] viene performata un metodo viene dissociato
         _actions.UI.OpenOption.performed -= OpenOption;
         
-
-        //HoldToLoadLevel.onHoldComplete -= NextLevel;
-        Gem.onGemCollect -= IncreaseProgressAmount;
         PlayerHealth.onPlayerDied -= GameOverScreen;
-    }
-
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        progressAmount = 0;
-    }
-
-    
-    void IncreaseProgressAmount(int amount)
-    {
-        progressAmount += amount;
-        progressSlider.value = progressAmount;
-        if (progressAmount >= 100)
-        {
-            //levelcomplete
-            Debug.Log("Level Complete");
-        }
     }
     
     //metodi per UI Opzioni
@@ -102,7 +72,5 @@ public class GameController : MonoBehaviour
         {
             Debug.Log("UIController mancante");
         }
-        
     }
-
 }

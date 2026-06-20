@@ -5,23 +5,9 @@ using UnityEngine.UI;
 //Controller dell'interfaccia grafica base del gioco
 public class UIController : MonoBehaviour
 {
-    #region Singleton
- 
     public static UIController Instance;
-
-    void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Instance = this;
-    }
-    #endregion
     
-    
+    //SoundComponent
     [SerializeField] private Slider musicSlider, sfxSlider;
     
     //OptionCanvas Component
@@ -32,6 +18,18 @@ public class UIController : MonoBehaviour
     [SerializeField] private Canvas gameOverScreen;
     public Button restartButton;
 
+    void Awake()
+    {
+        //singleton
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+    }
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -44,7 +42,7 @@ public class UIController : MonoBehaviour
         restartButton.onClick.AddListener(ResetGame);
         closeOption.onClick.AddListener(CloseOption);
         goToMenuButton.onClick.AddListener(GoToMenu);
-        //audioslider initiate
+        
         // Sincronizziamo gli slider con i volumi attuali all'avvio
         if (MusicManager.Instance != null)
         {
@@ -64,24 +62,19 @@ public class UIController : MonoBehaviour
         optionCanvas.gameObject.SetActive(true);
         SoundEffectManager.Play("ButtonClick");
     }
-    public void ResetGame()
-    {
-        SoundEffectManager.Play("ButtonClick");
+    
         
-        string currentSceneName = SceneManager.GetActiveScene().name; 
-        gameOverScreen.gameObject.SetActive(false);
-        Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funziona
-        //reset livello
-        SceneController.Instance
-            .NewTransition()
-            .Unload(SceneDatabase.Slots.SessionContent)
-            .Unload(SceneDatabase.Slots.Session)
-            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession) 
-            .Load(SceneDatabase.Slots.SessionContent, currentSceneName)
-            .WithOverlay()
-            .WithClearUnusedAssets()
-            .Perform();
+    //chiuse opzioni / canvas 
+    private void CloseOption()
+    {
+        optionCanvas.gameObject.SetActive(false);
     }
+    
+    /* da testare
+     * need fix per nome scena attuale
+     * reset totale dei dati del giocatore NO SAVE DATA
+     */
+
     private void GoToMenu()
     {
         SoundEffectManager.Play("ButtonClick");
@@ -96,12 +89,7 @@ public class UIController : MonoBehaviour
             .WithClearUnusedAssets()
             .Perform();
     }
-    
-    //chiuse opzioni / canvas 
-    private void CloseOption()
-    {
-        optionCanvas.gameObject.SetActive(false);
-    }
+
     
     public void GameOverScreen()
     {
@@ -116,5 +104,23 @@ public class UIController : MonoBehaviour
         {
             Debug.LogError("Il riferimento a GameOverScreen è nullo!");
         }
+    }
+    
+    //da fixare reset spawn position
+    public void ResetGame()
+    {
+        SoundEffectManager.Play("ButtonClick");
+        gameOverScreen.gameObject.SetActive(false);
+        Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funziona
+        //reset livello
+        SceneController.Instance
+            .NewTransition()
+            .Unload(SceneDatabase.Slots.SessionContent)
+            .Unload(SceneDatabase.Slots.Session)
+            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession) 
+            .Load(SceneDatabase.Slots.SessionContent, GameController.Instance.levelName)
+            .WithOverlay()
+            .WithClearUnusedAssets()
+            .Perform();
     }
 }
