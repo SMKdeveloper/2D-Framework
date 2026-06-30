@@ -17,10 +17,14 @@ public class Enemy : MonoBehaviour
 
     public int damage = 1;
     
-    public int maxHealth = 3;
-    private int currentHealth;
+    public float maxHealth = 3;
+    private float currentHealth;
     private SpriteRenderer spriteRenderer;
     private Color ogColor;
+    
+    //malus check
+    private bool isBurning = false;
+    private bool isPoisoned = false;
     
     //Loot Table
     [Header("Loot")]
@@ -84,14 +88,35 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    public void TakeDamage(int value)
+    public void TakeDamage(DamageInfo damage)
     {
-        Debug.Log("TakeDamage");
-        currentHealth -= value;
+         Debug.Log("TakeDamage");
+        currentHealth -= damage.amount;
         StartCoroutine(FlashWhite());
         if (currentHealth <= 0)
         {
             Die();
+            return;
+        }
+        
+        switch (damage.type)
+        {
+            case DamageType.Fire:
+                if (!isBurning) StartCoroutine(BurnRoutine(3f, 5f)); // 5 danni al secondo per 3 secondi
+                break;
+
+            case DamageType.Ice:
+                StartCoroutine(FreezeRoutine(2f, 0.5f)); // Rallenta del 50% per 2 secondi
+                break;
+
+            case DamageType.Poison:
+                if (!isPoisoned) StartCoroutine(PoisonRoutine(5f, 2f)); // 2 danni al secondo per 5 secondi
+                break;
+
+            case DamageType.Normal:
+            default:
+                // Nessun malus particolare, solo danno base
+                break;
         }
     }
 
@@ -100,6 +125,49 @@ public class Enemy : MonoBehaviour
         spriteRenderer.color = Color.white;
         yield return new WaitForSeconds(0.2f);
         spriteRenderer.color = ogColor;
+    }
+    
+    // --- COROUTINE PER I MALUS ---
+
+    private IEnumerator BurnRoutine(float duration, float damagePerSecond)
+    {
+        isBurning = true;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            currentHealth -= damagePerSecond;
+            if (currentHealth <= 0) { Die(); yield break; }
+            yield return new WaitForSeconds(1f);
+            elapsed += 1f;
+        }
+        isBurning = false;
+    }
+
+    private IEnumerator FreezeRoutine(float duration, float speedMultiplier)
+    {
+        // Esempio: Se hai uno script di movimento sul nemico, riduci la sua velocità
+        // enemyMovement.speed = baseSpeed * speedMultiplier;
+        Debug.Log("Nemico Rallentato!");
+
+        yield return new WaitForSeconds(duration);
+
+        // Ripristina la velocità base
+        // enemyMovement.speed = baseSpeed;
+        Debug.Log("Fine rallentamento.");
+    }
+
+    private IEnumerator PoisonRoutine(float duration, float damagePerSecond)
+    {
+        isPoisoned = true;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            currentHealth -= damagePerSecond;
+            if (currentHealth <= 0) { Die(); yield break; }
+            yield return new WaitForSeconds(1f);
+            elapsed += 1f;
+        }
+        isPoisoned = false;
     }
 
     void Die()

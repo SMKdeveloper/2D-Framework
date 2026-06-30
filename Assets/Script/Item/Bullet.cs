@@ -2,15 +2,26 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-   public int bulletDamage = 1;
+   private DamageInfo damageData;
+
+   public void Setup(DamageInfo info)
+   {
+      damageData = info;
+   }
 
    private void OnTriggerEnter2D(Collider2D collision)
    {
-      Enemy enemy = collision.GetComponent<Enemy>();
-      if (enemy)
+      // Controlla se abbiamo colpito un nemico
+      if (collision.CompareTag("Enemy"))
       {
-         Debug.Log("Enemy Founded");
-         enemy.TakeDamage(1);
+         if (collision.TryGetComponent<Enemy>(out Enemy enemy))
+         {
+            // Passa l'intera struttura del danno al nemico
+            enemy.TakeDamage(damageData);
+         }
+
+         // Riproduci un effetto sonoro di impatto ed elimina il proiettile
+         SoundEffectManager.Play("BulletImpact");
          Destroy(gameObject);
       }
    }

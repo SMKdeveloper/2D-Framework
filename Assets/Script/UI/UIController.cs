@@ -1,5 +1,5 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 //Controller dell'interfaccia grafica base del gioco
@@ -18,6 +18,7 @@ public class UIController : MonoBehaviour
     [SerializeField] private Canvas gameOverScreen;
     public Button restartButton;
 
+    [SerializeField] private TMP_Text moneyText;
     void Awake()
     {
         //singleton
@@ -30,6 +31,16 @@ public class UIController : MonoBehaviour
         Instance = this;
     }
     
+    private void OnEnable()
+    {
+        PlayerDataManager.onMoneyChange += UpdateMoneyUI;
+    }
+
+    private void OnDisable()
+    {
+        PlayerDataManager.onMoneyChange -= UpdateMoneyUI;
+    }
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -37,7 +48,11 @@ public class UIController : MonoBehaviour
         gameOverScreen.gameObject.SetActive(false);
         //Option canvas init
         optionCanvas.gameObject.SetActive(false);
-        
+        //money UI INITI
+        if (moneyText != null)
+        {
+            moneyText.text = "0 Money";
+        }
         //Listeners
         restartButton.onClick.AddListener(ResetGame);
         closeOption.onClick.AddListener(CloseOption);
@@ -55,6 +70,7 @@ public class UIController : MonoBehaviour
             sfxSlider.value = SoundEffectManager.Instance.sfxVolume;
             sfxSlider.onValueChanged.AddListener(SoundEffectManager.Instance.SetVolume);
         }
+        
     }
 
     public void OpenSetting()
@@ -71,7 +87,6 @@ public class UIController : MonoBehaviour
     }
     
     /* da testare
-     * need fix per nome scena attuale
      * reset totale dei dati del giocatore NO SAVE DATA
      */
 
@@ -122,5 +137,13 @@ public class UIController : MonoBehaviour
             .WithOverlay()
             .WithClearUnusedAssets()
             .Perform();
+    }
+    
+    private void UpdateMoneyUI(int currentMoney)
+    {
+        if (moneyText != null)
+        {
+            moneyText.text = currentMoney + "Money"; 
+        }
     }
 }

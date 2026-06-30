@@ -25,29 +25,18 @@ public class ObjectSpawner : MonoBehaviour
         //Gather valid positions
         GatherValidPositions();
         StartCoroutine(SpawnObjectsIfNeeded());
-        //GameController.OnReset += LevelChange;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!tilemap.gameObject.activeInHierarchy)
-        {
-            LevelChange();
-        }
+
         if (!isSpawning && ActiveObjectsCount() < maxObjects)
         {
             StartCoroutine(SpawnObjectsIfNeeded());
         }
     }
-
-    private void LevelChange()
-    {
-        tilemap = GameObject.Find("Ground").GetComponent<Tilemap>();
-        GatherValidPositions();
-        //distruggi tutti gli oggetti spawn
-        DestroyAllSpawnedObjects();
-    }
+    
     
     private int ActiveObjectsCount()
     {
@@ -78,6 +67,7 @@ public class ObjectSpawner : MonoBehaviour
         }
     }
     
+    //metodo per lo spawn di nemici e oggetti
     private void SpawnObject()
     {
         if (validSpawnPositions.Count == 0) return;
@@ -104,7 +94,8 @@ public class ObjectSpawner : MonoBehaviour
         if (validPositionFound)
         {
             ObjectType objectType = RandomObjectType();
-            GameObject gameObject = Instantiate(objectPrefabs[(int)objectType], spawnPosition, Quaternion.identity);
+            //usiamo lo spawner come padre per assicurarci che al cambio scena gli oggetti vengano distrutti
+            GameObject gameObject = Instantiate(objectPrefabs[(int)objectType], spawnPosition, Quaternion.identity, this.transform);
             spawnObjects.Add(gameObject);
             
             //destroy gems only after time

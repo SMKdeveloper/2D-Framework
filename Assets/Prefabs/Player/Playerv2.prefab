@@ -10095,7 +10095,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce87e2fe4a9fd2b4eaffd2f7e7c35119, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  maxHealth: 3
+  maxHealth: 5
   healthUI: {fileID: 0}
 --- !u!114 &7309787676801189438
 MonoBehaviour:
@@ -10111,6 +10111,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   bulletPrefab: {fileID: 3051315980896979419, guid: e08849e84c873cf4dbe3363847f81011, type: 3}
   bulletSpeed: 50
+  fireRate: 0.5
+  currentDamage:
+    amount: 0.5
+    type: 1
 --- !u!96 &4911324692229454354
 TrailRenderer:
   serializedVersion: 4
