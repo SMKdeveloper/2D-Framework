@@ -387,7 +387,6 @@ GameObject:
   m_Component:
   - component: {fileID: 439226683}
   - component: {fileID: 439226682}
-  - component: {fileID: 439226681}
   - component: {fileID: 439226684}
   m_Layer: 0
   m_Name: Main Camera
@@ -396,14 +395,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &439226681
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 439226680}
-  m_Enabled: 1
 --- !u!20 &439226682
 Camera:
   m_ObjectHideFlags: 0
@@ -1677,7 +1668,7 @@ MonoBehaviour:
   infoIcon: {fileID: 731340397}
   infoName: {fileID: 1948674629}
   infoDescription: {fileID: 1578071825}
-  infoPrice: {fileID: 539139803}
+  infoPrice: {fileID: 1724472356}
   buyButton: {fileID: 869106794}
 --- !u!1 &1578071823
 GameObject:
@@ -2331,7 +2322,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 118.6}
+  m_AnchoredPosition: {x: 0, y: 118.600006}
   m_SizeDelta: {x: 200, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1948674629

@@ -24,11 +24,11 @@ public class HoldToLoadLevel : MonoBehaviour
         //attivare InputSystem Player
         _actions.Player.Enable();
         //Quando l' [Nome] viene performata un metodo viene associato
-        _actions.Player.Hold.started += OnHold;
+        //_actions.Player.Hold.started += OnHold;
        
         
         //check di quando l'azione smette di essere eseguita
-        _actions.Player.Hold.canceled += ResetHold;
+        //_actions.Player.Hold.canceled += ResetHold;
         
     }
 
@@ -38,8 +38,8 @@ public class HoldToLoadLevel : MonoBehaviour
         _actions.Player.Disable();
         
         //Quando l' [Nome] viene performata un metodo viene dissociato
-        _actions.Player.Hold.started -= OnHold;
-        _actions.Player.Hold.canceled -= ResetHold;
+        //_actions.Player.Hold.started -= OnHold;
+        //_actions.Player.Hold.canceled -= ResetHold;
     }
     
     // Update is called once per frame

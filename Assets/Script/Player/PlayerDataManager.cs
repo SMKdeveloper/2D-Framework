@@ -54,7 +54,8 @@ public class PlayerDataManager : MonoBehaviour
     {
         inventory.Add(item);
         Debug.Log($"Oggetto aggiunto all'inventario: {item}");
-        
+        // Questo log ci dirà se l'oggetto è davvero entrato in "cassaforte"
+        Debug.Log($"[PlayerDataManager] Ho appena messo in inventario: {item.itemName}. Totale oggetti: {inventory.Count}");
         // Notifichiamo l'eventuale UI dell'inventario
         onInventoryChange?.Invoke();
     }
@@ -75,6 +76,7 @@ public class PlayerDataManager : MonoBehaviour
         return false; // Acquisto fallito
     }
     
+    //invia una lista degli oggetti nell'inventario
     public List<ItemData> GetInventory() => inventory;
     
     // metodo per controllare se si possiede un oggetto

@@ -25,15 +25,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Hold",
-                    "type": "Button",
-                    "id": "0c5dbc3f-3501-4390-aa46-898bbbf869fd",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "Shoot",
                     "type": "Button",
                     "id": "07e64447-743b-4763-b6a3-aa0529243cdb",
@@ -238,17 +229,6 @@
                 },
                 {
                     "name": "",
-                    "id": "014f3c13-9856-4c57-86f9-67addab16c6a",
-                    "path": "<Keyboard>/i",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Hold",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "07e4470a-9ab0-4e75-a957-00902ca05b9a",
                     "path": "<Mouse>/rightButton",
                     "interactions": "",
@@ -373,6 +353,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Inventory",
+                    "type": "Button",
+                    "id": "36a1ff80-e38c-4416-931b-c544bfecf07d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "OpenOption",
                     "type": "Button",
                     "id": "8180b06d-d70f-4f52-89dc-dfc33cc927b2",
@@ -396,8 +385,30 @@
                 },
                 {
                     "name": "",
+                    "id": "1229b23f-5c39-4a6a-b9d5-d0a52b08c6a8",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1fac4cd8-858a-47b9-b2cc-c99f97ba5979",
+                    "path": "<Gamepad>/start",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "c02d7a5d-e317-4df4-9153-0983c350d289",
-                    "path": "<Keyboard>/g",
+                    "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
@@ -408,7 +419,7 @@
                 {
                     "name": "",
                     "id": "26c7f59d-6f23-457c-939b-f35e1c827c9a",
-                    "path": "<Gamepad>/start",
+                    "path": "<Gamepad>/select",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",

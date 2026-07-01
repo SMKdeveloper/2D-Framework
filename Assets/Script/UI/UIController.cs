@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 //Controller dell'interfaccia grafica base del gioco
@@ -7,18 +8,23 @@ public class UIController : MonoBehaviour
 {
     public static UIController Instance;
     
-    //SoundComponent
+    [Header("SOUND UI COMPONENTS")]
     [SerializeField] private Slider musicSlider, sfxSlider;
     
-    //OptionCanvas Component
-    [SerializeField] public Canvas optionCanvas;
+    [Header("OPTION CANVAS COMPONENTS")]
+    [SerializeField] private Canvas optionCanvas;
     [SerializeField] private Button exitButton, goToMenuButton, closeOption;
     
-    //GameOverScreen component
+    [Header("GAME OVER SCREEN COMPONENTS")]
     [SerializeField] private Canvas gameOverScreen;
-    public Button restartButton;
+    [SerializeField] private Button restartButton;
 
+    [Header("MONEY AND INVENTORY COMPONENTS")]
     [SerializeField] private TMP_Text moneyText;
+    [SerializeField] private Canvas inventoryCanvas;
+    
+    //INPUT for UI ELEMENT
+    private InputSystem_Actions _actions;
     void Awake()
     {
         //singleton
@@ -27,18 +33,37 @@ public class UIController : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
         Instance = this;
+        
+        _actions = new InputSystem_Actions();
     }
     
     private void OnEnable()
     {
+        //attivare InputSystem 
+        _actions.UI.Enable();
+        //Quando l' [Nome] viene performata un metodo viene associato
+        _actions.UI.OpenOption.performed += HandleOpenOptionInput;
+        _actions.UI.Inventory.performed += OpenInventory;
         PlayerDataManager.onMoneyChange += UpdateMoneyUI;
     }
 
+   
+
     private void OnDisable()
     {
+        //disattivare InputSystem 
+        _actions.UI.Disable();
+        //Quando l' [Nome] viene performata un metodo viene dissociato
+        _actions.UI.OpenOption.performed -= HandleOpenOptionInput;
+        _actions.UI.Inventory.performed -= OpenInventory;
         PlayerDataManager.onMoneyChange -= UpdateMoneyUI;
+    }
+    
+    //TESTARE SE TENERE, POTREBBE ESSERE IL FIX PER I SINGLETON
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -48,11 +73,13 @@ public class UIController : MonoBehaviour
         gameOverScreen.gameObject.SetActive(false);
         //Option canvas init
         optionCanvas.gameObject.SetActive(false);
-        //money UI INITI
-        if (moneyText != null)
-        {
-            moneyText.text = "0 Money";
-        }
+        //Inveotry Canvas INIT
+        if (inventoryCanvas != null) inventoryCanvas.gameObject.SetActive(false);
+        else Debug.LogError("Il riferimento a InventoryScreen è nullo!");
+        //money UI INIT
+        if (moneyText != null) moneyText.text = "0 Money";
+        else Debug.LogError("Il riferimento a moneyText è nullo!");
+        
         //Listeners
         restartButton.onClick.AddListener(ResetGame);
         closeOption.onClick.AddListener(CloseOption);
@@ -70,16 +97,39 @@ public class UIController : MonoBehaviour
             sfxSlider.value = SoundEffectManager.Instance.sfxVolume;
             sfxSlider.onValueChanged.AddListener(SoundEffectManager.Instance.SetVolume);
         }
-        
     }
 
-    public void OpenSetting()
+    #region Gestione Input
+    private void HandleOpenOptionInput(InputAction.CallbackContext context)
+    {
+        // Se il game over è attivo, blocchiamo l'apertura delle opzioni
+        if (gameOverScreen.gameObject.activeSelf) return;
+
+        // Toggle: se è chiuso lo apre, se è aperto lo chiude
+        if (optionCanvas.gameObject.activeSelf) CloseOption();
+        else OpenSetting();
+    }
+    
+    private void OpenInventory(InputAction.CallbackContext obj)
+    {
+        // Non aprire l'inventario se c'è il game over o siamo nelle opzioni
+        if (gameOverScreen.gameObject.activeSelf || optionCanvas.gameObject.activeSelf) return;
+
+        if (inventoryCanvas != null)
+        {
+            bool isCurrentlyOpen = inventoryCanvas.gameObject.activeSelf;
+            inventoryCanvas.gameObject.SetActive(!isCurrentlyOpen);
+            SoundEffectManager.Play("ButtonClick");
+        }
+    }
+    #endregion
+    
+    private void OpenSetting()
     {
         optionCanvas.gameObject.SetActive(true);
         SoundEffectManager.Play("ButtonClick");
     }
     
-        
     //chiuse opzioni / canvas 
     private void CloseOption()
     {
@@ -122,7 +172,7 @@ public class UIController : MonoBehaviour
     }
     
     //da fixare reset spawn position
-    public void ResetGame()
+    private void ResetGame()
     {
         SoundEffectManager.Play("ButtonClick");
         gameOverScreen.gameObject.SetActive(false);
@@ -143,7 +193,7 @@ public class UIController : MonoBehaviour
     {
         if (moneyText != null)
         {
-            moneyText.text = currentMoney + "Money"; 
+            moneyText.text = $"{currentMoney} Money";
         }
     }
 }
