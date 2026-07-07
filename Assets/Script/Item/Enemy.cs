@@ -1,10 +1,12 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
+//classe che definisce il nemico
 public class Enemy : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     private Transform player;
     public float chaseSpeed = 2f;
     public float jumpForce = 2f;
@@ -29,6 +31,8 @@ public class Enemy : MonoBehaviour
     //Loot Table
     [Header("Loot")]
     public List<LootItem> lootTable = new List<LootItem>();
+
+    public static event Action OnEnemyDeath;
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -170,6 +174,7 @@ public class Enemy : MonoBehaviour
         isPoisoned = false;
     }
 
+    // metodo che gestisce la morte del nemico
     void Die()
     {
         //check Loot Table
@@ -184,6 +189,7 @@ public class Enemy : MonoBehaviour
             break; //in modo da far droppare un unico oggetto, in caso contrario basta eliminare il break
         }
         Destroy(gameObject);
+        OnEnemyDeath();
     }
 
     void InstantiateLoot(GameObject loot)

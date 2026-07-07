@@ -11,7 +11,6 @@ public class CoreManager : MonoBehaviour
             .NewTransition()
             .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
             .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Level)
-            
             .WithOverlay()
             .Perform();
     }

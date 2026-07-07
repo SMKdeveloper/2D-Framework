@@ -1838,6 +1838,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3e0d2ab763e0d4c4e986133337d7cc97, type: 2}
   - {fileID: 11400000, guid: fd4692f1b6c638f4d8d7ae0f227ada16, type: 2}
   - {fileID: 11400000, guid: 2039366dac4ba2b41ae7ce9eec813195, type: 2}
+  - {fileID: 11400000, guid: c11efba55a9885e4b8c0b2d13decd658, type: 2}
   itemButtons:
   - {fileID: 953845589}
   - {fileID: 2020973153}
@@ -1852,7 +1853,7 @@ MonoBehaviour:
   infoDescription: {fileID: 1578071825}
   infoPrice: {fileID: 1724472356}
   buyButton: {fileID: 869106794}
-  closeInfoButton: {fileID: 0}
+  closeInfoButton: {fileID: 1986738954}
 --- !u!1 &1578071823
 GameObject:
   m_ObjectHideFlags: 0
