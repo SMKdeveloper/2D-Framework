@@ -16,7 +16,6 @@ public class PlayerDataManager : MonoBehaviour
     private List<ItemData> inventory = new List<ItemData>();
 
     // Evento per notificare la UI quando l'inventario cambia
-    
     public static event Action onInventoryChange; // Notifica generica per monete e oggetti
     public static event Action<int> onMoneyChange;
     

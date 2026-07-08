@@ -4,50 +4,36 @@ using UnityEngine.InputSystem;
 //Classe che gestisce la porta finale e i finali del gioco
 public class FinalDoor : MonoBehaviour
 {
-    private InputSystem_Actions _actions;
-    [SerializeField] private BoxCollider2D checkCollider;
 
+    [SerializeField] private BoxCollider2D checkCollider;
     [SerializeField] private ItemData[] itemForFinalDoor;
     
-    void Awake()
+    private bool _isPlayerInside;
+    private void OnDisable()
     {
-        _actions = new InputSystem_Actions();
+        CleanUpInteraction();
     }
-    void OnEnable()
-    {
-        //attivare InputSystem Player
-        _actions.Player.Enable();
-    }
-
-    void OnDisable()
-    {
-        //disattivare InputSystem Player
-        _actions.Player.Disable();
-    }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log("Qualcosa è entrato nel trigger: " + collision.gameObject.name);
-        _actions.Player.Interact.performed += CheckItem;
+        if (collision.CompareTag("Player") && InputManager.Instance != null)
+        {
+            Debug.Log("Giocatore nella zona della porta finale: " + collision.gameObject.name);
+            _isPlayerInside = true;
+            InputManager.Instance.OnInteractPerformed += CheckItem;
+        }
     }
     private void OnTriggerExit2D(Collider2D collision)
     {
-        _actions.Player.Interact.performed -= CheckItem;
+        if (collision.CompareTag("Player"))
+        {
+            CleanUpInteraction();
+        }
     }
-    private void CheckItem(InputAction.CallbackContext obj)
+    private void CheckItem()
     {
-        Debug.Log("Entrato nella zona della porta finale");
+        Debug.Log("Entrato nella logica della porta finale");
+        // Disiscrizione temporanea per evitare pressioni multiple
+        CleanUpInteraction();
         //se il giocatore ha tutte e tre le chiavi, il gioco è completo
         if (PlayerDataManager.Instance.HasItem(itemForFinalDoor[0]) && PlayerDataManager.Instance.HasItem(itemForFinalDoor[1]) && PlayerDataManager.Instance.HasItem(itemForFinalDoor[2]))
         {
@@ -62,5 +48,16 @@ public class FinalDoor : MonoBehaviour
                 .Perform();
         }
         else Debug.Log("Mancano gli oggetti necessari per passare!");
+        _isPlayerInside = true;
+        InputManager.Instance.OnInteractPerformed += CheckItem;
+    }
+    
+    private void CleanUpInteraction()
+    {
+        if (_isPlayerInside && InputManager.Instance != null)
+        {
+            InputManager.Instance.OnInteractPerformed -= CheckItem;
+        }
+        _isPlayerInside = false;
     }
 }

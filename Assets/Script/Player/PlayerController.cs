@@ -21,7 +21,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] ParticleSystem runFX;
     
     [Header("Player Settings")]
-    //[SerializeField] string playerName = "Bob";
+    [SerializeField] string playerName = "Roro";
     
     [Header("Movement Setting")]
     [SerializeField] float moveSpeed = 5f;
@@ -94,27 +94,30 @@ public class PlayerController : MonoBehaviour
 
     void OnEnable()
     {
-        //attivare InputSystem Player
-        _actions.Player.Enable();
-        //Quando l' [Nome] viene performata un metodo viene associato
-        _actions.Player.Move.performed += Movement;
-        _actions.Player.Jump.performed += Jump;
-        _actions.Player.Dash.performed += Dash;
-        _actions.Player.DropPlat.performed += DropDown;
-        //check di quando l'azione smette di essere eseguita
-        _actions.Player.Move.canceled += Movement;
-        _actions.Player.Jump.canceled += Jump;
-        _actions.Player.Dash.canceled += Dash;
+        // Iscrizione agli eventi del gestore input globale
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnMovePerformed += HandleMoveInput;
+            InputManager.Instance.OnMoveCanceled += HandleMoveCanceledInput;
+            InputManager.Instance.OnJumpPerformed += HandleJumpPerformedInput;
+            InputManager.Instance.OnJumpCanceled += HandleJumpCanceledInput;
+            InputManager.Instance.OnDashPerformed += HandleDashInput;
+            InputManager.Instance.OnDropPlatPerformed += HandleDropPlatInput;
+        }
     }
 
     void OnDisable()
     {
-        //disattivare InputSystem Player
-        _actions.Player.Disable();
-        //Quando l' [Nome] viene performata un metodo viene dissociato
-        _actions.Player.Move.performed -= Movement;
-        _actions.Player.Jump.performed -= Jump;
-        _actions.Player.Dash.performed -= Dash;
+        // Disiscrizione per prevenire memory leak
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnMovePerformed -= HandleMoveInput;
+            InputManager.Instance.OnMoveCanceled -= HandleMoveCanceledInput;
+            InputManager.Instance.OnJumpPerformed -= HandleJumpPerformedInput;
+            InputManager.Instance.OnJumpCanceled -= HandleJumpCanceledInput;
+            InputManager.Instance.OnDashPerformed -= HandleDashInput;
+            InputManager.Instance.OnDropPlatPerformed -= HandleDropPlatInput;
+        }
     }
     
     private void Start()
@@ -122,20 +125,20 @@ public class PlayerController : MonoBehaviour
         isFacingRight = true;
         trailRenderer = GetComponent<TrailRenderer>();
         playerCollider = GetComponent<BoxCollider2D>();
-        //testa e vedere se tenere
-        SpeedBoostItem.onSpeedBoost += StartSpeedBoost;
+        SpeedBoostItem.onSpeedBoost += ProcessSpeedBoost;
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
         //passiamo i parametri all'animator in modo da far funzionare le transizioni
         animator.SetFloat("yVelocity", rb.linearVelocityY);
         animator.SetFloat("magnitude", rb.linearVelocity.magnitude);
         animator.SetBool("isWallSliding", isWallSliding);
-        if (isDashing)
-        {
-            return;
-        }
+    }
+    private void FixedUpdate()
+    {
+        if (isDashing) return;
+        
         GroundCheck();
         ProcessGravity();
         ProcessWallSlide();
@@ -162,113 +165,48 @@ public class PlayerController : MonoBehaviour
         }
     }
     
-    #region PLAYER_CONTROLS
-    private void Movement(InputAction.CallbackContext context)
+    #region PLAYER_CONTROLS / CALLBACKS DA INPUT MANAGER
+    //Move
+    private void HandleMoveInput(Vector2 direction)
     {
-        _horizontal = context.ReadValue<Vector2>().x;
+        _horizontal = direction.x;
     }
 
-    void StartSpeedBoost(float multiplier)
+    private void HandleMoveCanceledInput()
     {
-        StartCoroutine(SpeedBoostCoroutine(multiplier));
+        _horizontal = 0f;
     }
     
-    private IEnumerator SpeedBoostCoroutine(float multiplier)
+    private void HandleDashInput()
     {
-        speedMultiplier = multiplier;
-        runFX.Play(); //particles
-        yield return new WaitForSeconds(2f);
-        speedMultiplier = 1f;
-        runFX.Stop(); //particles
-    }
-    
-    private void Dash(InputAction.CallbackContext context)
-    {
-        if (context.performed && canDash)
+        if (canDash)
         {
             StartCoroutine(DashCoroutine());
         }
     }
-
-    private IEnumerator DashCoroutine()
+    
+    private void HandleDropPlatInput()
     {
-        Physics.IgnoreLayerCollision(7,8, true); //iframe on Dash
-        canDash = false;
-        isDashing = true;
-        trailRenderer.emitting = true;
-        
-        //float dashDirection = isFacingRight ? -1 : 1;
-        
-        rb.linearVelocity = new Vector2(_horizontal * dashSpeed, rb.linearVelocity.y); //Dash Movement
-        
-        yield return new WaitForSeconds(dashDuration);
-        
-        //return to normal speed, bool, trailRenderer
-        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-        isDashing = false;
-        trailRenderer.emitting = false;
-        Physics.IgnoreLayerCollision(7,8, false);
-        
-        //wait dashCoolDown for next Dash
-        yield return new WaitForSeconds(dashCooldown);
-        canDash = true;
-    }
-
-    private void DropDown(InputAction.CallbackContext context)
-    {
-        if (context.performed && isGrounded && isOnPlatform && playerCollider.enabled)
+        if (isGrounded && isOnPlatform && playerCollider.enabled)
         {
-            //Coroutine Dropping
             StartCoroutine(DisablePlayerCollider(0.25f));
         }
     }
-
-    private IEnumerator DisablePlayerCollider(float disableTime)
-    {
-        playerCollider.enabled = false;
-        yield return new WaitForSeconds(disableTime);
-        playerCollider.enabled = true;
-    }
-    //Eventi collisione
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
-        if (collision.gameObject.CompareTag("Platform"))
-        {
-            isOnPlatform = true;
-        }
-    }
-
-    private void OnCollisionExit2D(Collision2D collision)
-    {
-        if (collision.gameObject.CompareTag("Platform"))
-        {
-            isOnPlatform = false;
-        }
-    }
-
-    private void Jump(InputAction.CallbackContext context)
+    
+    //JUMP METHODS
+    private void HandleJumpPerformedInput()
     {
         if (jumpsRemaining > 0)
         {
-            if (context.performed)
-            {
-                //Tenere premuto il pulsante salto permettera di saltare alla massima forza
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-                jumpsRemaining--;
-                animator.SetTrigger("jump");
-                smokeFX.Play();
-            }
-            else if (context.canceled)
-            {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
-                jumpsRemaining--;
-                animator.SetTrigger("jump");
-                smokeFX.Play();
-            }
+            //Tenere premuto il pulsante salto permettera di saltare alla massima forza
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            jumpsRemaining--;
+            animator.SetTrigger("jump");
+            smokeFX.Play();
         }
         
         //wall jump
-        if (context.performed && wallJumpTimer > 0)
+        if (wallJumpTimer > 0)
         {
             isWallJumping = true;
             rb.linearVelocity = new Vector2(wallJumpDirection * wallJumpPower.x, wallJumpPower.y); //jump away from wall
@@ -289,6 +227,42 @@ public class PlayerController : MonoBehaviour
             
             Invoke(nameof(CancelWallJump), wallJumpTime + 0.1f); //Wall Jump = 0.5f -- JumpAgain = 0.6f
         }
+    }
+
+    private void HandleJumpCanceledInput()
+    {
+        if (jumpsRemaining > 0)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
+            jumpsRemaining--;
+            animator.SetTrigger("jump");
+            smokeFX.Play();
+        }
+    }
+    
+    #endregion
+    #region FISICA E COROUTINES
+
+    private void Turn()
+    {
+        if (isFacingRight && _horizontal < 0 || !isFacingRight && _horizontal > 0)
+        {
+            isFacingRight = !isFacingRight;
+            Vector3 ls = transform.localScale;
+            ls.x *= -1f;
+            transform.localScale = ls;
+            runFX.transform.localScale = ls; //flip particle
+            
+            if (rb.linearVelocityY == 0)
+            {
+                smokeFX.Play();
+            }
+        }
+    }
+    //Metodo per l'aumento momentaneo della velocità del giocatore
+    void ProcessSpeedBoost(float multiplier)
+    {
+        StartCoroutine(SpeedBoostCoroutine(multiplier));
     }
     
     private void ProcessWallSlide()
@@ -325,25 +299,68 @@ public class PlayerController : MonoBehaviour
     {
         isWallJumping = false;
     }
-
-    private void Turn()
+    
+    private IEnumerator SpeedBoostCoroutine(float multiplier)
     {
-        if (isFacingRight && _horizontal < 0 || !isFacingRight && _horizontal > 0)
+        speedMultiplier = multiplier;
+        runFX.Play(); //particles
+        yield return new WaitForSeconds(2f);
+        speedMultiplier = 1f;
+        runFX.Stop(); //particles
+    }
+    
+    private IEnumerator DashCoroutine()
+    {
+        Physics.IgnoreLayerCollision(7,8, true); //iframe on Dash
+        canDash = false;
+        isDashing = true;
+        trailRenderer.emitting = true;
+        
+        //float dashDirection = isFacingRight ? -1 : 1;
+        
+        rb.linearVelocity = new Vector2(_horizontal * dashSpeed, rb.linearVelocity.y); //Dash Movement
+        
+        yield return new WaitForSeconds(dashDuration);
+        
+        //return to normal speed, bool, trailRenderer
+        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        isDashing = false;
+        trailRenderer.emitting = false;
+        Physics.IgnoreLayerCollision(7,8, false);
+        
+        //wait dashCoolDown for next Dash
+        yield return new WaitForSeconds(dashCooldown);
+        canDash = true;
+    }
+    
+
+    #endregion
+    #region COLLIDERS
+
+    private IEnumerator DisablePlayerCollider(float disableTime)
+    {
+        playerCollider.enabled = false;
+        yield return new WaitForSeconds(disableTime);
+        playerCollider.enabled = true;
+    }
+    //Eventi collisione
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Platform"))
         {
-            isFacingRight = !isFacingRight;
-            Vector3 ls = transform.localScale;
-            ls.x *= -1f;
-            transform.localScale = ls;
-            runFX.transform.localScale = ls; //flip particle
-            
-            if (rb.linearVelocityY == 0)
-            {
-                smokeFX.Play();
-            }
+            isOnPlatform = true;
         }
     }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Platform"))
+        {
+            isOnPlatform = false;
+        }
+    }
+
     #endregion
-    
     #region CHECK METHODS
 
     private void GroundCheck()

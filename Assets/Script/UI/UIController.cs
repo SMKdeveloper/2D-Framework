@@ -23,8 +23,6 @@ public class UIController : MonoBehaviour
     [SerializeField] private TMP_Text moneyText;
     [SerializeField] private Canvas inventoryCanvas;
     
-    //INPUT for UI ELEMENT
-    private InputSystem_Actions _actions;
     void Awake()
     {
         //singleton
@@ -34,29 +32,28 @@ public class UIController : MonoBehaviour
             return;
         }
         Instance = this;
-        
-        _actions = new InputSystem_Actions();
     }
     
     private void OnEnable()
     {
-        //attivare InputSystem 
-        _actions.UI.Enable();
-        //Quando l' [Nome] viene performata un metodo viene associato
-        _actions.UI.OpenOption.performed += HandleOpenOptionInput;
-        _actions.UI.Inventory.performed += OpenInventory;
+        // Iscrizione agli eventi globali della UI
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnOpenOptionPerformed += HandleOpenOptionInput;
+            InputManager.Instance.OnInventoryPerformed += OpenInventory;
+        }
+        
         PlayerDataManager.onMoneyChange += UpdateMoneyUI;
     }
-
-   
-
+    
     private void OnDisable()
     {
-        //disattivare InputSystem 
-        _actions.UI.Disable();
-        //Quando l' [Nome] viene performata un metodo viene dissociato
-        _actions.UI.OpenOption.performed -= HandleOpenOptionInput;
-        _actions.UI.Inventory.performed -= OpenInventory;
+        // Disiscrizione
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnOpenOptionPerformed -= HandleOpenOptionInput;
+            InputManager.Instance.OnInventoryPerformed -= OpenInventory;
+        }
         PlayerDataManager.onMoneyChange -= UpdateMoneyUI;
     }
     
@@ -82,7 +79,7 @@ public class UIController : MonoBehaviour
         
         //Listeners
         restartButton.onClick.AddListener(ResetGame);
-        closeOption.onClick.AddListener(CloseOption);
+        closeOption.onClick.AddListener(CloseSetting);
         goToMenuButton.onClick.AddListener(GoToMenu);
         
         // Sincronizziamo gli slider con i volumi attuali all'avvio
@@ -100,17 +97,17 @@ public class UIController : MonoBehaviour
     }
 
     #region Gestione Input
-    private void HandleOpenOptionInput(InputAction.CallbackContext context)
+    private void HandleOpenOptionInput()
     {
         // Se il game over è attivo, blocchiamo l'apertura delle opzioni
         if (gameOverScreen.gameObject.activeSelf) return;
 
         // Toggle: se è chiuso lo apre, se è aperto lo chiude
-        if (optionCanvas.gameObject.activeSelf) CloseOption();
+        if (optionCanvas.gameObject.activeSelf) CloseSetting();
         else OpenSetting();
     }
     
-    private void OpenInventory(InputAction.CallbackContext obj)
+    private void OpenInventory()
     {
         // Non aprire l'inventario se c'è il game over o siamo nelle opzioni
         if (gameOverScreen.gameObject.activeSelf || optionCanvas.gameObject.activeSelf) return;
@@ -118,8 +115,11 @@ public class UIController : MonoBehaviour
         if (inventoryCanvas != null)
         {
             bool isCurrentlyOpen = inventoryCanvas.gameObject.activeSelf;
+            bool nextState = !isCurrentlyOpen;
             inventoryCanvas.gameObject.SetActive(!isCurrentlyOpen);
             SoundEffectManager.Play("ButtonClick");
+            // Chiediamo all'InputManager di gestire la pausa/ripresa del gioco
+            InputManager.Instance.SetPauseState(nextState);
         }
     }
     #endregion
@@ -128,12 +128,18 @@ public class UIController : MonoBehaviour
     {
         optionCanvas.gameObject.SetActive(true);
         SoundEffectManager.Play("ButtonClick");
+        InputManager.Instance.SetPauseState(true);
     }
     
     //chiuse opzioni / canvas 
-    private void CloseOption()
+    private void CloseSetting()
     {
         optionCanvas.gameObject.SetActive(false);
+        // Ritorniamo in gioco SOLO se anche l'inventario è chiuso
+        if (inventoryCanvas != null && !inventoryCanvas.gameObject.activeSelf)
+        {
+            InputManager.Instance.SetPauseState(false);
+        }
     }
     
     /* da testare
@@ -143,7 +149,17 @@ public class UIController : MonoBehaviour
     private void GoToMenu()
     {
         SoundEffectManager.Play("ButtonClick");
-        Time.timeScale = 1;
+        // FONDAMENTALE: Ripristiniamo lo stato di gioco tramite l'InputManager.
+        // Questo non solo rimette il Time.timeScale a 1, ma riaccende anche la mappa
+        // dei comandi del Player, evitando che rimanga "bloccato" nella partita successiva.
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.SetPauseState(false);
+        }
+        else
+        {
+            Time.timeScale = 1; // Fallback di sicurezza se l'InputManager non esiste
+        }
         
         SceneController.Instance
             .NewTransition()
@@ -176,7 +192,17 @@ public class UIController : MonoBehaviour
     {
         SoundEffectManager.Play("ButtonClick");
         gameOverScreen.gameObject.SetActive(false);
-        Time.timeScale = 1; //fai ripartire il tempo, altrimenti le routine non funziona
+        // FONDAMENTALE: Ripristiniamo lo stato di gioco tramite l'InputManager.
+        // Questo non solo rimette il Time.timeScale a 1, ma riaccende anche la mappa
+        // dei comandi del Player, evitando che rimanga "bloccato" nella partita successiva.
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.SetPauseState(false);
+        }
+        else
+        {
+            Time.timeScale = 1; // Fallback di sicurezza se l'InputManager non esiste
+        }
         //reset livello
         SceneController.Instance
             .NewTransition()

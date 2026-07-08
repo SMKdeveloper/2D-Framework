@@ -9747,14 +9747,12 @@ GameObject:
   - component: {fileID: 8608227818098666634}
   - component: {fileID: 4050076874109100432}
   - component: {fileID: 3600061000409385647}
-  - component: {fileID: 8436037967662885958}
   - component: {fileID: 8703736440175487337}
   - component: {fileID: 7829383904995552736}
   - component: {fileID: 3784430146917489650}
   - component: {fileID: 2901977505443301743}
   - component: {fileID: 7309787676801189438}
   - component: {fileID: 4911324692229454354}
-  - component: {fileID: 9201529683426952569}
   m_Layer: 7
   m_Name: Playerv2
   m_TagString: Player
@@ -9930,6 +9928,7 @@ MonoBehaviour:
   animator: {fileID: 8703736440175487337}
   smokeFX: {fileID: 4454450180050172525}
   runFX: {fileID: 3959805138334349757}
+  playerName: Roro
   moveSpeed: 5
   dashSpeed: 20
   dashDuration: 0.25
@@ -9952,72 +9951,6 @@ MonoBehaviour:
   wallCheckTransform: {fileID: 3448436401757742329}
   wallCheckSize: {x: 0.04, y: 1}
   isOnPlatform: 0
---- !u!114 &8436037967662885958
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6196813817954930108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
-  m_Actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  m_NotificationBehavior: 2
-  m_UIInputModule: {fileID: 0}
-  m_DeviceLostEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_DeviceRegainedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ControlsChangedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ActionEvents:
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 351f2ccd-1f9f-44bf-9bec-d62ac5c5f408
-    m_ActionName: 'Player/Move[/XInputControllerWindows/leftStick,/Keyboard/w,/Keyboard/upArrow,/Keyboard/s,/Keyboard/downArrow,/Keyboard/a,/Keyboard/leftArrow,/Keyboard/d,/Keyboard/rightArrow]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: f1ba0d36-48eb-4cd5-b651-1c94a6531f70
-    m_ActionName: 'Player/Jump[/Keyboard/space,/XInputControllerWindows/buttonSouth]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: f7f3abf3-6669-4818-b2d7-e3b11da1910f
-    m_ActionName: UI/New action
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 07e64447-743b-4763-b6a3-aa0529243cdb
-    m_ActionName: 'Player/Shoot[/Mouse/rightButton]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 5a5df272-bca9-4bbb-8a6b-14f5b0b2936f
-    m_ActionName: 'Player/Interact[/Keyboard/e]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 7f800eee-c1e6-4cce-8c58-d12fd473ecc2
-    m_ActionName: 'Player/Dash[/Keyboard/q]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 7c16588e-d64e-454b-824d-c2d7d4d3de06
-    m_ActionName: 'Player/DropPlat[/Keyboard/s,/XInputControllerWindows/leftStick/down]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 36a1ff80-e38c-4416-931b-c544bfecf07d
-    m_ActionName: 'UI/Inventory[/Keyboard/i,/XInputControllerWindows/start]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 8180b06d-d70f-4f52-89dc-dfc33cc927b2
-    m_ActionName: 'UI/OpenOption[/Keyboard/tab,/XInputControllerWindows/select]'
-  m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: 
-  m_DefaultActionMap: 
-  m_SplitScreenIndex: -1
-  m_Camera: {fileID: 0}
 --- !u!95 &8703736440175487337
 Animator:
   serializedVersion: 7
@@ -10230,15 +10163,3 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 0
   m_ApplyActiveColorSpace: 1
---- !u!114 &9201529683426952569
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6196813817954930108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8734f46af3a80374e83a54d3949b7133, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'

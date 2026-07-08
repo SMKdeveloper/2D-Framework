@@ -13,17 +13,26 @@ public class UIInputPromptUpdater : MonoBehaviour
 
     private void OnEnable()
     {
-        // Ci iscriviamo all'evento globale del ponte
-        PlayerInputBridge.OnControlSchemeChanged += UpdateUIText;
-        
-        // Impostiamo il testo iniziale basandoci sullo stato attuale del giocatore
-        UpdateUIText(PlayerInputBridge.CurrentScheme);
+        if (InputManager.Instance != null)
+        {
+            // Ascolta il cambio schema dell'InputManager
+            InputManager.Instance.OnControlSchemeChanged += UpdateUIText;
+            
+            // Imposta lo stato iniziale basandosi su quello memorizzato nel manager
+            UpdateUIText(InputManager.Instance.CurrentControlScheme);
+        }
+        else
+        {
+            Debug.LogWarning("UIInputPromptUpdater: [InputManager] non trovato nel gioco!");
+        }
     }
 
     private void OnDisable()
     {
-        // Ci disiscriviamo per evitare errori di memoria
-        PlayerInputBridge.OnControlSchemeChanged -= UpdateUIText;
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnControlSchemeChanged -= UpdateUIText;
+        }
     }
 
     private void UpdateUIText(string controlScheme)

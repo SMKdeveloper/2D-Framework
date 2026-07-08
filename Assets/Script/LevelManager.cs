@@ -38,13 +38,6 @@ public class LevelManager : MonoBehaviour
             {
                 Debug.LogWarning("[LevelManager] Virtual Camera non assegnata nell'Inspector!");
             }
-            
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }
