@@ -20,6 +20,10 @@ public class InputManager : MonoBehaviour
     public event Action OnInteractPerformed;
     public event Action OnOpenOptionPerformed;
     public event Action OnInventoryPerformed;
+    //Shooting Events
+    public event Action OnShootPerformed;
+    public event Action OnShootCanceled;
+    public Vector2 AimInput { get; private set; } // Leggerà la levetta destra del Gamepad
 
     // Evento per la UI
     public event Action<string> OnControlSchemeChanged;
@@ -51,9 +55,15 @@ public class InputManager : MonoBehaviour
         Actions.Player.Dash.performed += HandleDash;
         Actions.Player.DropPlat.performed += HandleDropPlat;
         Actions.Player.Interact.performed += HandleInteract;
+        Actions.Player.Shoot.performed += HandleShoot;
+        Actions.Player.Shoot.canceled += HandleShootCanceled;
         //Eventi UI
         Actions.UI.OpenOption.performed += HandleOpenOption;
         Actions.UI.Inventory.performed += HandleInventory;
+        
+        //testare
+        Actions.Player.Look.performed += HandleAim;
+        Actions.Player.Look.canceled += HandleAimCanceled;
     }
 
     private void OnDisable()
@@ -151,6 +161,27 @@ public class InputManager : MonoBehaviour
     private void HandleInventory(InputAction.CallbackContext context)
     {
         OnInventoryPerformed?.Invoke();
+    }
+    private void HandleShoot(InputAction.CallbackContext context)
+    {
+        CheckDevice(context);
+        OnShootPerformed?.Invoke();
+    }
+
+    private void HandleShootCanceled(InputAction.CallbackContext context)
+    {
+        OnShootCanceled?.Invoke();
+    }
+
+    private void HandleAim(InputAction.CallbackContext context)
+    {
+        CheckDevice(context);
+        AimInput = context.ReadValue<Vector2>();
+    }
+
+    private void HandleAimCanceled(InputAction.CallbackContext context)
+    {
+        AimInput = Vector2.zero;
     }
     #endregion
 }

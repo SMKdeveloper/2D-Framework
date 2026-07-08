@@ -640,7 +640,7 @@ GameObject:
   - component: {fileID: 154717298}
   - component: {fileID: 154717299}
   m_Layer: 0
-  m_Name: Arema
+  m_Name: Arena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -732,7 +732,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1724442729}
+  - {fileID: 1749980729}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &154717298
@@ -2701,7 +2701,7 @@ GameObject:
   - component: {fileID: 1091536992}
   m_Layer: 0
   m_Name: Level1Camera
-  m_TagString: EditorOnly
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3139,11 +3139,11 @@ Transform:
   m_GameObject: {fileID: 1724442728}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 6.87, y: -0.05000019, z: 0}
+  m_LocalPosition: {x: -0.010000229, y: -0.05000019, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 154717297}
+  m_Father: {fileID: 2074725049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1745756499
 GameObject:
@@ -3309,12 +3309,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1749980728}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.34, y: -5.13, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.01999998, y: -0.05000019, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 154717297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1766849372
 GameObject:
@@ -3544,7 +3544,8 @@ Transform:
   m_LocalPosition: {x: 9.2, y: -5.08, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1724442729}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
@@ -3556,7 +3557,6 @@ SceneRoots:
   - {fileID: 1881460349}
   - {fileID: 1380379388}
   - {fileID: 1399606935}
-  - {fileID: 1749980729}
   - {fileID: 1159043847}
   - {fileID: 154717297}
   - {fileID: 2074725049}

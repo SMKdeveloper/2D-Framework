@@ -1,84 +1,118 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-//questa classe permette al giocatore di sparere
 public class PlayerShoot : MonoBehaviour
 {
-    [Header("Bullet Settings")]
-    public GameObject bulletPrefab;
-    public float bulletSpeed = 20f;
+    [Header("SHOOT SETTINGS")]
+    [SerializeField] private GameObject projectilePrefab;
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private float fireRate = 0.2f;
+    [SerializeField] private float projectileSpeed = 15f;
     
-    [Header("Fire Rate Settings")]
-    public float fireRate = 0.5f; // Tempo di attesa tra un colpo e l'altro (in secondi)
-    private float nextFireTime = 0f;
-    private bool isHoldingShoot = false;
-    
-    [Header("Current Damage Config")]
-    public DamageInfo currentDamage; // Puoi cambiarlo a runtime (es. cambiando arma)
-    
-    private InputSystem_Actions _actions;
-    void Awake()
-    {
-        _actions = new InputSystem_Actions();
-    }
+    private float _nextFireTime;
+    private bool _isShootingPressed;
+    private Vector2 _lastGamepadAimDirection = Vector2.right;
 
-    void OnEnable()
+    private void OnEnable()
     {
-        //attivare InputSystem Player
-        _actions.Player.Enable();
-        // Rileva quando il tasto viene premuto e quando viene rilasciato
-        _actions.Player.Shoot.performed += OnShootPressed;
-        _actions.Player.Shoot.canceled += OnShootReleased;
-        
-        
-    }
-
-    void OnDisable()
-    {
-        //disattivare InputSystem Player
-        _actions.Player.Disable();
-        _actions.Player.Shoot.performed -= OnShootPressed;
-        _actions.Player.Shoot.canceled -= OnShootReleased;
-    }
-    
-        
-    private void OnShootPressed(InputAction.CallbackContext context) => isHoldingShoot = true;
-    private void OnShootReleased(InputAction.CallbackContext context) => isHoldingShoot = false;
-
-    void Update()
-    {
-        // Se il giocatore tiene premuto il tasto ed è passato il tempo di cooldown
-        if (isHoldingShoot && Time.time >= nextFireTime)
+        if (InputManager.Instance != null)
         {
-            Shoot();
-            nextFireTime = Time.time + fireRate; // Imposta il prossimo momento utile per sparare
+            InputManager.Instance.OnShootPerformed += StartShooting;
+            InputManager.Instance.OnShootCanceled += StopShooting;
+            Debug.Log("[SHOOT] Iscritto con successo agli eventi dell'InputManager.");
+        }
+        else
+        {
+            Debug.LogError("[SHOOT] Impossibile iscriversi: InputManager.Instance è NULL!");
         }
     }
-    
-    void Shoot()
+
+    private void OnDisable()
     {
-        if (Camera.main == null) return;
-        
-        // Calcolo direzione mouse
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        mousePosition.z = 0f; // Forziamo lo zero in 2D
-        Vector3 shootDirection = (mousePosition - transform.position).normalized;
-        
-        // Istanzia il proiettile nella stessa scena del giocatore (Risolve il problema multi-scena!)
-        GameObject bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity, this.transform.parent);
-        // Configura la velocità
-        if (bullet.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb))
+        if (InputManager.Instance != null)
         {
-            rb.linearVelocity = new Vector2(shootDirection.x, shootDirection.y) * bulletSpeed;
+            InputManager.Instance.OnShootPerformed -= StartShooting;
+            InputManager.Instance.OnShootCanceled -= StopShooting;
+        }
+    }
+
+    private void StartShooting() 
+    {
+        _isShootingPressed = true;
+        Debug.Log("[SHOOT] -> Il tasto di sparo è stato PREMUTO!");
+    }
+    
+    private void StopShooting() 
+    {
+        _isShootingPressed = false;
+        Debug.Log("[SHOOT] -> Il tasto di sparo è stato RILASCIATO!");
+    }
+
+    private void Update()
+    {
+        if (_isShootingPressed)
+        {
+            // Log continuo per vedere se l'Update riconosce la pressione
+            Debug.Log($"[SHOOT] Tentativo di sparo. Tempo attuale: {Time.timeSinceLevelLoad}, Prossimo sparo ammesso: {_nextFireTime}");
+            
+            if (Time.timeSinceLevelLoad >= _nextFireTime)
+            {
+                Vector2 shootDirection = GetLookDirection();
+                Shoot(shootDirection);
+                _nextFireTime = Time.timeSinceLevelLoad + fireRate;
+            }
+        }
+    }
+
+    private Vector2 GetLookDirection()
+    {
+        if (InputManager.Instance != null && InputManager.Instance.CurrentControlScheme == "Gamepad")
+        {
+            Vector2 stickInput = InputManager.Instance.AimInput;
+            if (stickInput.sqrMagnitude > 0.04f) 
+            {
+                _lastGamepadAimDirection = stickInput.normalized;
+            }
+            return _lastGamepadAimDirection;
         }
         
-        // --- PASSA I DATI DEL DANNO AL PROIETTILE ---
-        if (bullet.TryGetComponent<Bullet>(out Bullet bulletScript))
+        if (Camera.main != null && Mouse.current != null)
         {
-            bulletScript.Setup(currentDamage);
+            Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
+            float zDistance = transform.position.z - Camera.main.transform.position.z;
+            Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(new Vector3(mouseScreenPos.x, mouseScreenPos.y, zDistance));
+            return ((Vector2)mouseWorldPos - (Vector2)transform.position).normalized;
         }
+
+        return transform.right;
+    }
+
+    private void Shoot(Vector2 direction)
+    {
+        if (projectilePrefab == null)
+        {
+            Debug.LogError("[SHOOT] ERRORE: Non hai assegnato il Prefab del proiettile nell'Inspector!");
+            return;
+        }
+        if (firePoint == null)
+        {
+            Debug.LogError("[SHOOT] ERRORE: Non hai assegnato il FirePoint nell'Inspector!");
+            return;
+        }
+
+        GameObject projectile = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        projectile.transform.rotation = Quaternion.Euler(0, 0, angle);
         
-        //distruggi il proiettile dopo 2 secondi da quando è stato sparato
-        Destroy(bullet, 2f);
+        if (projectile.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb))
+        {
+            // Se usi una versione di Unity precedente alla 2023, cambia linearVelocity in velocity
+            rb.linearVelocity = direction * projectileSpeed;
+            Debug.Log($"[SHOOT] Spawnato proiettile con successo! Direzione: {direction}");
+        }
+        else
+        {
+            Debug.LogError("[SHOOT] ERRORE: Il Prefab del proiettile NON ha un componente Rigidbody2D addosso!");
+        }
     }
 }

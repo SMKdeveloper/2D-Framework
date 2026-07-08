@@ -7,12 +7,10 @@ public class GameController : MonoBehaviour
 {
     public static GameController Instance;
     
-    [Header("LEVEL MANAGER")]
+    [Header("SPAWN LEVEL MANAGER")]
     [SerializeField] public String levelName = "Level1"; //testare, il valore viene cambiato dall'enter place potrebbe causare errori
     public string nextPlayerSpawnName;
     
-    
-
     void Awake()
     {
         //Persistenza / Singleton

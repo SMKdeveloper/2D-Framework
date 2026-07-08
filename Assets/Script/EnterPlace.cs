@@ -15,6 +15,10 @@ public class EnterPlace : MonoBehaviour
     {
         if (collision.CompareTag("Player") && InputManager.Instance != null)
         {
+            // RISOLUZIONE BUG MULTI-COLLIDER PLAYER: 
+            // Se il player risulta già registrato come "dentro", ignoriamo i collider successivi
+            if (_isPlayerInside) return;
+            
             _isPlayerInside = true;
             InputManager.Instance.OnInteractPerformed += EnterLevel;
             Debug.Log("Giocatore nel Trigger. Tasto INTERACT pronto.");
@@ -49,7 +53,7 @@ public class EnterPlace : MonoBehaviour
         // Rimuoviamo subito l'ascolto per evitare pressioni multiple accidentali
         CleanUpInteraction();
         
-        // Salva il nome dello spawn point nel GameController prima di cambiare scena
+        // Salva i dati di spawn nel GameController
         if (GameController.Instance != null)
         {
             GameController.Instance.nextPlayerSpawnName = nextSpawnName;
