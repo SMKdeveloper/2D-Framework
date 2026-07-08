@@ -9754,6 +9754,7 @@ GameObject:
   - component: {fileID: 2901977505443301743}
   - component: {fileID: 7309787676801189438}
   - component: {fileID: 4911324692229454354}
+  - component: {fileID: 9201529683426952569}
   m_Layer: 7
   m_Name: Playerv2
   m_TagString: Player
@@ -9986,10 +9987,6 @@ MonoBehaviour:
     m_ActionName: 'Player/Jump[/Keyboard/space,/XInputControllerWindows/buttonSouth]'
   - m_PersistentCalls:
       m_Calls: []
-    m_ActionId: 0c5dbc3f-3501-4390-aa46-898bbbf869fd
-    m_ActionName: 'Player/Hold[/Keyboard/e]'
-  - m_PersistentCalls:
-      m_Calls: []
     m_ActionId: f7f3abf3-6669-4818-b2d7-e3b11da1910f
     m_ActionName: UI/New action
   - m_PersistentCalls:
@@ -10008,8 +10005,16 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 7c16588e-d64e-454b-824d-c2d7d4d3de06
     m_ActionName: 'Player/DropPlat[/Keyboard/s,/XInputControllerWindows/leftStick/down]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 36a1ff80-e38c-4416-931b-c544bfecf07d
+    m_ActionName: 'UI/Inventory[/Keyboard/i,/XInputControllerWindows/start]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 8180b06d-d70f-4f52-89dc-dfc33cc927b2
+    m_ActionName: 'UI/OpenOption[/Keyboard/tab,/XInputControllerWindows/select]'
   m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: Keyboard&Mouse
+  m_DefaultControlScheme: 
   m_DefaultActionMap: 
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
@@ -10225,3 +10230,15 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &9201529683426952569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6196813817954930108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8734f46af3a80374e83a54d3949b7133, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'

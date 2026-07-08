@@ -314,7 +314,7 @@ GameObject:
   - component: {fileID: 549068694}
   - component: {fileID: 549068693}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: LoadingScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

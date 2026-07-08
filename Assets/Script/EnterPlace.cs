@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,6 +11,7 @@ public class EnterPlace : MonoBehaviour
     [SerializeField] private String nextsceneName;
     [SerializeField] private String nextSpawnName;
     
+    
     void Awake()
     {
         _actions = new InputSystem_Actions();
@@ -18,6 +20,7 @@ public class EnterPlace : MonoBehaviour
     {
         //attivare InputSystem Player
         _actions.Player.Enable();
+    
     }
 
     void OnDisable()
@@ -29,6 +32,7 @@ public class EnterPlace : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         Debug.Log("Qualcosa è entrato nel trigger: " + collision.gameObject.name);
+        
         _actions.Player.Interact.performed += EnterLevel;
     }
     private void OnTriggerExit2D(Collider2D collision)
