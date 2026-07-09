@@ -94,7 +94,7 @@ public class Enemy : MonoBehaviour
 
     public void TakeDamage(DamageInfo damage)
     {
-         Debug.Log("TakeDamage");
+        Debug.Log("TakeDamage");
         currentHealth -= damage.amount;
         StartCoroutine(FlashWhite());
         if (currentHealth <= 0)

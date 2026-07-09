@@ -2,13 +2,18 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-   private DamageInfo damageData;
+   [Header("BASE DAMAGE SETTINGS (On Prefab)")]
+   // Definisci questi dati direttamente sull'Inspector del Prefab del proiettile
+   [SerializeField] private DamageInfo baseDamageData;
 
-   public void Setup(DamageInfo info)
+   public void Setup(DamageInfo customInfo)
    {
-      damageData = info;
+      // Sovrascrive i dati base se il Player passa modificatori (es. Power-Up temporanei)
+      baseDamageData = customInfo;
    }
 
+   // Se il player non chiama Setup(), il proiettile userà semplicemente i suoi dati base impostati nel prefab
+   public DamageInfo GetDamageData() => baseDamageData;
    private void OnTriggerEnter2D(Collider2D collision)
    {
       // Controlla se abbiamo colpito un nemico
@@ -17,7 +22,7 @@ public class Bullet : MonoBehaviour
          if (collision.TryGetComponent<Enemy>(out Enemy enemy))
          {
             // Passa l'intera struttura del danno al nemico
-            enemy.TakeDamage(damageData);
+            enemy.TakeDamage(baseDamageData);
          }
 
          // Riproduci un effetto sonoro di impatto ed elimina il proiettile

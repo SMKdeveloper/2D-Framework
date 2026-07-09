@@ -3518,6 +3518,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Playerv2
       objectReference: {fileID: 0}
+    - target: {fileID: 7309787676801189438, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
+      propertyPath: unlockedProjectilePrefabs.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7309787676801189438, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
+      propertyPath: 'unlockedProjectilePrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 3051315980896979419, guid: e08849e84c873cf4dbe3363847f81011, type: 3}
     - target: {fileID: 7711771549996138786, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
