@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -210,27 +211,38 @@ public class UIController : MonoBehaviour
     {
         SoundEffectManager.Play("ButtonClick");
         gameOverScreen.gameObject.SetActive(false);
+        
         // FONDAMENTALE: Ripristiniamo lo stato di gioco tramite l'InputManager.
         // Questo non solo rimette il Time.timeScale a 1, ma riaccende anche la mappa
         // dei comandi del Player, evitando che rimanga "bloccato" nella partita successiva.
-        if (InputManager.Instance != null)
-        {
-            InputManager.Instance.SetPauseState(false);
-        }
-        else
-        {
-            Time.timeScale = 1; // Fallback di sicurezza se l'InputManager non esiste
-        }
-        //reset livello
-        SceneController.Instance
+        if (InputManager.Instance != null) InputManager.Instance.SetPauseState(false);
+        else Time.timeScale = 1; // Fallback di sicurezza se l'InputManager non esiste
+        // Deleghiamo l'operazione alla Coroutine per rispettare i tempi del SceneController - reset level
+        StartCoroutine(ResetGameRoutine());
+    }
+    
+    private IEnumerator ResetGameRoutine()
+    {
+        // 1. Facciamo partire la transizione asincrona e "catturiamo" la sua Coroutine
+        Coroutine sceneTransition = SceneController.Instance
             .NewTransition()
             .Unload(SceneDatabase.Slots.SessionContent)
-            .Unload(SceneDatabase.Slots.Session)
-            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession) 
             .Load(SceneDatabase.Slots.SessionContent, GameController.Instance.levelName)
             .WithOverlay()
             .WithClearUnusedAssets()
             .Perform();
+
+        // Aspettiamo che il SceneController abbia finito fade in, load, unload e fade out
+        if (sceneTransition != null)
+        {
+            yield return sceneTransition;
+        }
+
+        // ORA che il livello è ricaricato
+        if (PlayerHealth.Instance != null)
+        {
+            PlayerHealth.Instance.ResetHealth();
+        }
     }
     
     private void UpdateMoneyUI(int currentMoney)

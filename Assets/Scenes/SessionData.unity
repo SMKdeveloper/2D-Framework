@@ -2806,6 +2806,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8857450490033725647, guid: 74e698a26f034444fb8c68c39db8be0a, type: 3}
+      propertyPath: nextPlayerSpawnName
+      value: Respawn
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3498,37 +3502,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1673362719}
   m_CullTransparentMesh: 1
---- !u!1 &1740088625
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1740088626}
-  m_Layer: 7
-  m_Name: FirePoint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1740088626
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1740088625}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1788008512}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1788008511
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3545,10 +3518,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Playerv2
       objectReference: {fileID: 0}
-    - target: {fileID: 7309787676801189438, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
-      propertyPath: firePoint
-      value: 
-      objectReference: {fileID: 1740088626}
     - target: {fileID: 7711771549996138786, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -3589,32 +3558,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8436037967662885958, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8436037967662885958, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
-      propertyPath: m_UIInputModule
-      value: 
-      objectReference: {fileID: 1424004673}
-    - target: {fileID: 8436037967662885958, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
-      propertyPath: m_DefaultActionMap
-      value: 
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 8436037967662885958, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 7711771549996138786, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1740088626}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
---- !u!4 &1788008512 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7711771549996138786, guid: c84f6bda344c4524db8ae0dd21efeb4f, type: 3}
-  m_PrefabInstance: {fileID: 1788008511}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1837161089
 GameObject:
   m_ObjectHideFlags: 0

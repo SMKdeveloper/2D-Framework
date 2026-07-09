@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public class FinalDoor : MonoBehaviour
 {
 
-    [SerializeField] private BoxCollider2D checkCollider;
+    [SerializeField] private BoxCollider2D checkCollider; //forse inutile
     [SerializeField] private ItemData[] itemForFinalDoor;
     
     private bool _isPlayerInside;
@@ -42,7 +42,7 @@ public class FinalDoor : MonoBehaviour
                 .NewTransition()
                 .Unload(SceneDatabase.Slots.SessionContent)
                 .Unload(SceneDatabase.Slots.Session)
-                .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.MainMenu)
+                .Load(SceneDatabase.Slots.Menu, SceneDatabase.Scenes.EndGame)
                 .WithOverlay()
                 .WithClearUnusedAssets()
                 .Perform();

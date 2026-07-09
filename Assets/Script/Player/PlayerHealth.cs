@@ -4,15 +4,27 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
 {
+    //Singleton
+    public static PlayerHealth Instance { get; private set; }
     public int maxHealth = 3;
-    private int currentHealth;
+    private int _currentHealth;
     
+    [Header("UI Reference")]
+    [Tooltip("Trascina qui l'oggetto HealthUI dalla tua scena persistente")]
     public HealthUI healthUI;
     
-    private SpriteRenderer spriteRenderer;
-    
+    private SpriteRenderer _spriteRenderer;
     public static event Action onPlayerDied;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
     void OnEnable()
     {
         HealthItem.OnHealthCollect += Heal;
@@ -24,7 +36,7 @@ public class PlayerHealth : MonoBehaviour
     }
     void Start()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        _spriteRenderer = GetComponent<SpriteRenderer>();
         ResetHealth();
     }
 
@@ -33,12 +45,13 @@ public class PlayerHealth : MonoBehaviour
         Enemy enemy = collision.GetComponent<Enemy>();
         if (enemy)
         {
-            //SoundEffectManager.Play("PlayerHit"); in caso volessimo aggiungere un suono
+            SoundEffectManager.Play("PlayerHit");
             TakeDamage(enemy.damage);
         }
         Trap trap = collision.GetComponent<Trap>();
         if (trap && trap.damage > 0)
         {
+            SoundEffectManager.Play("PlayerHit");
             TakeDamage(trap.damage);
         }
     }
@@ -47,27 +60,20 @@ public class PlayerHealth : MonoBehaviour
     void Heal(int amount)
     {
         //logic
-        currentHealth += amount;
-        if (currentHealth > maxHealth)
-        {
-            currentHealth = maxHealth;
-        }
+        _currentHealth = Mathf.Min(_currentHealth + amount, maxHealth);
         //update UI
-        healthUI.UpdateHearts(currentHealth);
+        if (healthUI != null) healthUI.UpdateHearts(_currentHealth);
     }
 
     //damage methods
     private void TakeDamage(int damage)
     {
-        currentHealth -= damage;
-        // Controllo sicurezza
-        if (healthUI != null)
-        {
-            healthUI.UpdateHearts(currentHealth);
-        }
+        _currentHealth -= damage;
+        if (healthUI != null) healthUI.UpdateHearts(_currentHealth); // Controllo sicurezza
+        
         //flash red
         StartCoroutine(FlashRed());
-        if (currentHealth <= 0)
+        if (_currentHealth <= 0)
         {
             //player is dead
             onPlayerDied?.Invoke(); // L'uso di ?. evita crash se non ci sono ascoltatori
@@ -77,22 +83,22 @@ public class PlayerHealth : MonoBehaviour
 
     public void ResetHealth()
     {
-        //controllo sicurezza
+        _currentHealth = maxHealth;
         if (healthUI != null)
         {
             healthUI.SetMaxHearts(maxHealth);
+            healthUI.UpdateHearts(_currentHealth);
         }
         else
         {
-            Debug.Log("No health found");
+            Debug.LogError("[PlayerHealth] HealthUI non assegnato nell'Inspector!");
         }
-        currentHealth = maxHealth;
     }
 
     private IEnumerator FlashRed()
     {
-        spriteRenderer.color = Color.red;
+        _spriteRenderer.color = Color.red;
         yield return new WaitForSeconds(0.2f);
-        spriteRenderer.color = Color.white;
+        _spriteRenderer.color = Color.white;
     }
 }

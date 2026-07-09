@@ -17,7 +17,7 @@ public static class SceneDatabase
         public const string Level = "Level1";
         public const string Arena = "Arena";
         public const string Tutorial = "Tutorial";
-        
+        public const string EndGame = "EndScene";
         
         public const string DataSession = "SessionData";
         

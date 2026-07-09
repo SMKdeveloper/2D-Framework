@@ -9777,6 +9777,7 @@ Transform:
   - {fileID: 3448436401757742329}
   - {fileID: 5776320562592728610}
   - {fileID: 1409149029895464576}
+  - {fileID: 1263063871160180988}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1956544733737084836
@@ -10048,12 +10049,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   projectilePrefab: {fileID: 3051315980896979419, guid: e08849e84c873cf4dbe3363847f81011, type: 3}
-  firePoint: {fileID: 0}
+  firePoint: {fileID: 1263063871160180988}
   fireRate: 0.5
   projectileSpeed: 15
-  currentDamage:
-    amount: 0.5
-    type: 0
 --- !u!96 &4911324692229454354
 TrailRenderer:
   serializedVersion: 4
@@ -10164,3 +10162,34 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1 &7823946021106735582
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1263063871160180988}
+  m_Layer: 7
+  m_Name: FirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1263063871160180988
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7823946021106735582}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7711771549996138786}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
