@@ -8,13 +8,13 @@ public class InventoryMenuUI : MonoBehaviour
     private void OnEnable()
     {
         // Ci iscriviamo all'evento per aggiornare la UI quando prendiamo nuovi oggetti
-        PlayerDataManager.onInventoryChange += RefreshUI;
+        PlayerDataManager.Instance.onInventoryChange += RefreshUI;
         RefreshUI(); //permette l'aggiornamento della UI quando il pannello è disattivato
     }
 
     private void OnDisable()
     {
-        PlayerDataManager.onInventoryChange -= RefreshUI;
+        PlayerDataManager.Instance.onInventoryChange -= RefreshUI;
     }
 
     public void RefreshUI()

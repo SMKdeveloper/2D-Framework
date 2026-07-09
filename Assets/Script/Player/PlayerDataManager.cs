@@ -16,12 +16,12 @@ public class PlayerDataManager : MonoBehaviour
     private List<ItemData> inventory = new List<ItemData>();
 
     // Evento per notificare la UI quando l'inventario cambia
-    public static event Action onInventoryChange; // Notifica generica per monete e oggetti
-    public static event Action<int> onMoneyChange;
+    public event Action onInventoryChange; // Notifica generica per monete e oggetti
+    public event Action<int> onMoneyChange;
     
     private void Awake()
     {
-        // Gestione classica del Singleton
+        // Gestione Singleton
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -30,21 +30,12 @@ public class PlayerDataManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject); //forse non necessario essendo in DataScene
     }
-    
-    private void OnEnable()
-    {
-        Gem.onGemCollect += UpdateMoney;
-    }
-
-    private void OnDisable()
-    {
-        Gem.onGemCollect -= UpdateMoney;
-    }
-    
-    private void UpdateMoney(int value)
+    public void AddMoney(int value)
     {
         money += value;
         Debug.Log("You have: " + money);
+        
+        // 2. LANCIO DELL'EVENTO ALLA UI (Notifica sicura)
         onMoneyChange?.Invoke(money);
     }
     

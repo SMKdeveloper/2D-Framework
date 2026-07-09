@@ -43,7 +43,11 @@ public class UIController : MonoBehaviour
             InputManager.Instance.OnInventoryPerformed += OpenInventory;
         }
         
-        PlayerDataManager.onMoneyChange += UpdateMoneyUI;
+        // Iscrizione con controllo di sicurezza per evitare errori di caricamento multi-scena
+        if (PlayerDataManager.Instance != null)
+        {
+            PlayerDataManager.Instance.onMoneyChange += UpdateMoneyUI;
+        }
     }
     
     private void OnDisable()
@@ -54,7 +58,10 @@ public class UIController : MonoBehaviour
             InputManager.Instance.OnOpenOptionPerformed -= HandleOpenOptionInput;
             InputManager.Instance.OnInventoryPerformed -= OpenInventory;
         }
-        PlayerDataManager.onMoneyChange -= UpdateMoneyUI;
+        if (PlayerDataManager.Instance != null)
+        {
+            PlayerDataManager.Instance.onMoneyChange -= UpdateMoneyUI;
+        }
     }
     
     //TESTARE SE TENERE, POTREBBE ESSERE IL FIX PER I SINGLETON
@@ -66,16 +73,27 @@ public class UIController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //GAME OVER INIT 
+        // INIZIALIZZAZIONE CANVAS
         gameOverScreen.gameObject.SetActive(false);
-        //Option canvas init
         optionCanvas.gameObject.SetActive(false);
-        //Inveotry Canvas INIT
         if (inventoryCanvas != null) inventoryCanvas.gameObject.SetActive(false);
         else Debug.LogError("Il riferimento a InventoryScreen è nullo!");
         //money UI INIT
-        if (moneyText != null) moneyText.text = "0 Money";
-        else Debug.LogError("Il riferimento a moneyText è nullo!");
+        if (PlayerDataManager.Instance != null)
+        {
+            // Trucco di sicurezza: ci disiscriviamo e reiscriviamo per essere certi al 100% 
+            // che l'evento sia collegato ora che tutti i manager sono svegli
+            PlayerDataManager.Instance.onMoneyChange -= UpdateMoneyUI;
+            PlayerDataManager.Instance.onMoneyChange += UpdateMoneyUI;
+
+            // Mostriamo i soldi reali attualmente salvati nel manager
+            UpdateMoneyUI(PlayerDataManager.Instance.Money);
+        }
+        else
+        {
+            if (moneyText != null) moneyText.text = "0 Money";
+            Debug.LogWarning("[UI] PlayerDataManager non trovato in questa scena durante lo Start.");
+        }
         
         //Listeners
         restartButton.onClick.AddListener(ResetGame);
