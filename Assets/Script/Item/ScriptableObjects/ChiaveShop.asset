@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Chiave Speciale #2
   description: Chiave del negoziante, permette di aprire una porta
-  icon: {fileID: -5261841371278959300, guid: ded8eec5cde8b7e4fb8d1352a25df3ec, type: 3}
+  icon: {fileID: 21300000, guid: 3303d9679e1d11d49a89857f906b2737, type: 3}
   price: 10
   type: 2

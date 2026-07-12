@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Lanciafiamme
   description: let the world burn
-  icon: {fileID: -943592288, guid: 4bd7e27cfe517944aa33b51a2eb1ce0c, type: 3}
+  icon: {fileID: 21300000, guid: 6ad2ae221b155db4a94318d3d9de40e3, type: 3}
   price: 5
   type: 0

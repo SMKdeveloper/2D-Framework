@@ -7,7 +7,7 @@ public class ArenaManager : MonoBehaviour
     private int maxArenaLevel;
     
     private String nextsceneName = "Level1";
-    private String nextSpawnName = "Spawn2";
+    private String nextSpawnName = "SpawnArena";
     
     private int enemiesKilled;
     [SerializeField] private int maxEnemyToKill; // numero di nemici da sconfiggere per vincere l'Arena
