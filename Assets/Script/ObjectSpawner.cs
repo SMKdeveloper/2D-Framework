@@ -8,7 +8,22 @@ public class ObjectSpawner : MonoBehaviour
 {
     public enum ObjectType { SmallGem, BigGem, Enemy }
 
-    public Tilemap tilemap;
+    [Header("Tilemaps")]
+    [Tooltip("La Tilemap del terreno su cui si può camminare")]
+    public Tilemap groundTilemap;
+    [Tooltip("Tutte le Tilemap che contengono ostacoli o muri dove NON si deve spawnare")]
+    public Tilemap[] obstacleTilemaps;
+    
+    [Header("Controlli di Collisione Fisica")]
+    [Tooltip("LayerMask per evitare di spawnare sopra oggetti rigidi/muri fisici (es. Obstacles, Player)")]
+    public LayerMask obstacleLayerMask;
+    public float checkRadius = 0.4f;
+    
+    [Header("Impostazioni Spawn Platformer")]
+    [Tooltip("Offset verticale opzionale per regolare l'altezza precisa (es. 0 per allineamento al centro della cella d'aria)")]
+    public float yOffset = 0f;
+    
+    [Header("Impostazioni Spawn")]
     public GameObject[] objectPrefabs; //0=smallGem, 1=BigGem, 2=Enemy
     public float bigGemProbability = 0.5f; //50% change of spawning a big gem
     public float enemyProbability = 0.1f;
@@ -19,15 +34,14 @@ public class ObjectSpawner : MonoBehaviour
     private List<Vector3> validSpawnPositions = new List<Vector3>();
     private List<GameObject> spawnObjects = new List<GameObject>();
     private bool isSpawning = false;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    
     void Start()
     {
-        //Gather valid positions
+        //Trova posizioni valide per lo spawn
         GatherValidPositions();
         StartCoroutine(SpawnObjectsIfNeeded());
     }
-
-    // Update is called once per frame
+    
     void Update()
     {
 
@@ -44,11 +58,24 @@ public class ObjectSpawner : MonoBehaviour
         return spawnObjects.Count;
     }
 
+    //Metodo che controlla se la posizione è già occupata
+    private bool PositionIsOccupied(Vector3 positionToCheck)
+    {
+        // Controlla se c'è già un oggetto spawnato nelle vicinanze
+        bool hasSpawnedObject = spawnObjects.Any(checkObj => checkObj && Vector3.Distance(checkObj.transform.position, positionToCheck) < 0.8f);
+        if (hasSpawnedObject) return true;
+
+        // Controlla se c'è un collider fisico (Player, nemico, ostacolo)
+        Collider2D hit = Physics2D.OverlapCircle(positionToCheck, checkRadius, obstacleLayerMask);
+        return hit != null;
+    }
+    
     private bool PositionHasObject(Vector3 positionToCheck)
     {
         return spawnObjects.Any(checkObj => checkObj && Vector3.Distance(checkObj.transform.position, positionToCheck) < 1.0f);
     }
 
+    //sceglie un oggetto randomico dalla lista da far spawnare
     private ObjectType RandomObjectType()
     {
         float randomChoiche = Random.value;
@@ -72,49 +99,36 @@ public class ObjectSpawner : MonoBehaviour
     {
         if (validSpawnPositions.Count == 0) return;
 
-        Vector3 spawnPosition = Vector3.zero;
-        bool validPositionFound = false;
-
-        while (!validPositionFound && validSpawnPositions.Count > 0)
+        // Filtra in tempo reale solo le posizioni al momento non occupate
+        List<Vector3> availablePositions = validSpawnPositions.Where(pos => !PositionIsOccupied(pos)).ToList();
+        
+        if (availablePositions.Count == 0)
         {
-            int randomIndex = Random.Range(0, validSpawnPositions.Count);
-            Vector3 potentialPosition = validSpawnPositions[randomIndex];
-            Vector3 leftPosition = potentialPosition + Vector3.left;
-            Vector3 rightPosition = potentialPosition + Vector3.right;
-
-            if (!PositionHasObject(leftPosition) && !PositionHasObject(rightPosition))
-            {
-                spawnPosition = potentialPosition;
-                validPositionFound = true;
-            }
-            
-            validSpawnPositions.RemoveAt(randomIndex);
+            Debug.LogWarning("[ObjectSpawner] Nessuna posizione libera disponibile al momento!");
+            return;
         }
+        
+        int randomIndex = Random.Range(0, availablePositions.Count);
+        Vector3 spawnPosition = availablePositions[randomIndex];
 
-        if (validPositionFound)
+        ObjectType objectType = RandomObjectType();
+        GameObject newObj = Instantiate(objectPrefabs[(int)objectType], spawnPosition, Quaternion.identity, transform);
+        spawnObjects.Add(newObj);
+        
+        if (objectType != ObjectType.Enemy)
         {
-            ObjectType objectType = RandomObjectType();
-            //usiamo lo spawner come padre per assicurarci che al cambio scena gli oggetti vengano distrutti
-            GameObject gameObject = Instantiate(objectPrefabs[(int)objectType], spawnPosition, Quaternion.identity, this.transform);
-            spawnObjects.Add(gameObject);
-            
-            //destroy gems only after time
-            if (objectType != ObjectType.Enemy)
-            {
-                StartCoroutine(DestroyObjectAfterTime(gameObject, gemLifeTime));
-            }
+            StartCoroutine(DestroyObjectAfterTime(newObj, gemLifeTime));
         }
     }
 
-    private IEnumerator DestroyObjectAfterTime(GameObject gameObject, float time)
+    private IEnumerator DestroyObjectAfterTime(GameObject obj, float time)
     {
         yield return new WaitForSeconds(time);
 
-        if (gameObject)
+        if (obj != null)
         {
-            spawnObjects.Remove(gameObject);
-            validSpawnPositions.Add(gameObject.transform.position);
-            Destroy(gameObject);
+            spawnObjects.Remove(obj);
+            Destroy(obj);
         }
     }
     private IEnumerator SpawnObjectsIfNeeded()
@@ -127,37 +141,75 @@ public class ObjectSpawner : MonoBehaviour
         }
         isSpawning = false;
     }
-
-    private void DestroyAllSpawnedObjects()
-    {
-        foreach (GameObject obj in spawnObjects)
-        {
-            if (obj != null)
-            {
-                Destroy(obj);
-            }
-        }
-        spawnObjects.Clear();
-    }
     
     private void GatherValidPositions()
     {
-        validSpawnPositions.Clear(); //pulizia in caso di cambio livello
-        BoundsInt boundsInt = tilemap.cellBounds; //taking the shape of our tilemap
-        TileBase[] allTiles = tilemap.GetTilesBlock(boundsInt);
-        Vector3 start = tilemap.CellToWorld(new Vector3Int(boundsInt.xMin, boundsInt.yMin, 0));
-
-        for (int x = 0; x < boundsInt.size.x; x++)
+        validSpawnPositions.Clear();
+        if (groundTilemap == null)
         {
-            for (int y = 0; y < boundsInt.size.y; y++)
+            Debug.LogError("[ObjectSpawner] Assegna la groundTilemap nell'Inspector!");
+            return;
+        }
+
+        BoundsInt boundsInt = groundTilemap.cellBounds;
+
+        for (int x = boundsInt.xMin; x < boundsInt.xMax; x++)
+        {
+            for (int y = boundsInt.yMin; y < boundsInt.yMax; y++)
             {
-                TileBase tile = allTiles[x + y * boundsInt.size.x];
-                if (tile != null)
+                Vector3Int airCellPos = new Vector3Int(x, y, 0);          // La posizione dove starà il nemico (aria)
+                Vector3Int groundCellBelow = new Vector3Int(x, y - 1, 0); // Il blocco di terreno subito sotto
+
+                // Controlli da eseguire:
+                // 1. Deve esserci una tile di terreno SOTTO
+                // 2. NON deve esserci terreno nella cella CORRENTE
+                if (groundTilemap.HasTile(groundCellBelow) && !groundTilemap.HasTile(airCellPos))
                 {
-                    Vector3 place = start + new Vector3(x + 0.5f, y + 1.5f, 0);
-                    validSpawnPositions.Add(place);
+                    Vector3 worldPos = groundTilemap.GetCellCenterWorld(airCellPos);
+                    worldPos.y += yOffset;
+
+                    // Controlliamo che questa casella non contenga un ostacolo
+                    bool isObstacle = false;
+                    if (obstacleTilemaps != null)
+                    {
+                        foreach (Tilemap obstacleMap in obstacleTilemaps)
+                        {
+                            if (obstacleMap != null)
+                            {
+                                Vector3Int obstacleCellPos = obstacleMap.WorldToCell(worldPos);
+                                if (obstacleMap.HasTile(obstacleCellPos))
+                                {
+                                    isObstacle = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    if (isObstacle) continue;
+
+                    // Escludiamo se c'è un collider solido pre-esistente
+                    if (Physics2D.OverlapCircle(worldPos, checkRadius, obstacleLayerMask) != null)
+                    {
+                        continue;
+                    }
+
+                    validSpawnPositions.Add(worldPos);
                 }
             }
+        }
+
+        Debug.Log($"[ObjectSpawner] Trovate {validSpawnPositions.Count} posizioni valide per lo spawn.");
+    }
+    
+    // Disegna pallini verdi nella finestra Scene per verificare visivamente le posizioni valide
+    private void OnDrawGizmosSelected()
+    {
+        if (validSpawnPositions == null) return;
+        Gizmos.color = Color.green;
+        foreach (Vector3 pos in validSpawnPositions)
+        {
+            Gizmos.DrawWireSphere(pos, 0.2f);
         }
     }
 }
