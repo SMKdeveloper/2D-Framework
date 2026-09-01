@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
-
+using UnityEngine.Localization.Settings;
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] Button startButton, optionButton, exitButton, backButton, confirmButton, backMenuButton, languageSelector; //i due Backbutton fanno la stessa cosa cercare di unire il metodo
@@ -18,7 +18,7 @@ public class MainMenu : MonoBehaviour
         backButton.onClick.AddListener(ReturnToMainMenu);
         backMenuButton.onClick.AddListener(ReturnToMainMenu);
         
-        //languageSelector.onClick.AddListener(ChangeLanguage);
+        languageSelector.onClick.AddListener(ChangeLanguage);
        
         //inizializza bottoni Tutorial
         confirmButton.onClick.AddListener(StartGame);
@@ -103,7 +103,37 @@ public class MainMenu : MonoBehaviour
     }
     private void ChangeLanguage()
     {
-        //logica per il cambio di lingua in runtime
+        SoundEffectManager.Play("ButtonClick");
+
+        // Assicurati che la localizzazione sia pronta
+        if (!LocalizationSettings.InitializationOperation.IsDone) return;
+
+        // Recupera il codice della lingua attuale (es. "en" o "it")
+        string currentLocaleCode = LocalizationSettings.SelectedLocale.Identifier.Code;
+
+        // Esegue il toggle tra Inglese e Italiano
+        if (currentLocaleCode.StartsWith("en"))
+        {
+            SetLocaleCode("it");
+        }
+        else
+        {
+            SetLocaleCode("en");
+        }
+    }
+    
+    // Cerca e imposta il Locale corrispondente
+    private void SetLocaleCode(string localeCode)
+    {
+        var availableLocales = LocalizationSettings.AvailableLocales.Locales;
+        foreach (var locale in availableLocales)
+        {
+            if (locale.Identifier.Code.StartsWith(localeCode))
+            {
+                LocalizationSettings.SelectedLocale = locale;
+                break;
+            }
+        }
     }
     private void CloseGame()
     {

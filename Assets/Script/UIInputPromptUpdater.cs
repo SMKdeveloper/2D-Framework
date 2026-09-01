@@ -8,9 +8,17 @@ public class UIInputPromptUpdater : MonoBehaviour
     public TextMeshProUGUI promptText; 
 
     [Header("Testi da mostrare")]
-    public string keyboardText = "Premi [E] per raccogliere";
-    public string gamepadText = "Premi [X] per raccogliere";
+    [SerializeField] private string keyboardText = "Premi [E] per entrare";
+    [SerializeField] private string gamepadText = "Premi [X] per entrare";
 
+    private bool isPlayerNearby = false;
+    
+    private void Awake()
+    {
+        // Nascondiamo il testo all'avvio del gioco
+        SetPromptVisible(false);
+    }
+    
     private void OnEnable()
     {
         if (InputManager.Instance != null)
@@ -48,4 +56,37 @@ public class UIInputPromptUpdater : MonoBehaviour
             Debug.Log("UI Aggiornata: Tastiera");
         }
     }
+    
+    #region Gestione Prossimità (Trigger)
+    
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        // Se l'oggetto che entra nel collider è il Player
+        if (other.CompareTag("Player"))
+        {
+            isPlayerNearby = true;
+            SetPromptVisible(true);
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        // Se il Player esce dal collider, nascondiamo il testo
+        if (other.CompareTag("Player"))
+        {
+            isPlayerNearby = false;
+            SetPromptVisible(false);
+        }
+    }
+
+    private void SetPromptVisible(bool visible)
+    {
+        if (promptText != null)
+        {
+            promptText.gameObject.SetActive(visible);
+        }
+    }
+    
+    #endregion
+    
 }

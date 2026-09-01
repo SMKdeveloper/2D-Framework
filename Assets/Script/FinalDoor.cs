@@ -35,7 +35,7 @@ public class FinalDoor : MonoBehaviour
         // Disiscrizione temporanea per evitare pressioni multiple
         CleanUpInteraction();
         //se il giocatore ha tutte e tre le chiavi, il gioco è completo
-        if (PlayerDataManager.Instance.HasItem(itemForFinalDoor[0]) && PlayerDataManager.Instance.HasItem(itemForFinalDoor[1]) && PlayerDataManager.Instance.HasItem(itemForFinalDoor[2]))
+        if (PlayerDataManager.Instance.HasItem(itemForFinalDoor[0]) || PlayerDataManager.Instance.HasItem(itemForFinalDoor[3]) && PlayerDataManager.Instance.HasItem(itemForFinalDoor[1]) && PlayerDataManager.Instance.HasItem(itemForFinalDoor[2]))
         {
             //cambio scena al momento ritorno a menù
             SceneController.Instance

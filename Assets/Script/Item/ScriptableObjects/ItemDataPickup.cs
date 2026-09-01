@@ -7,15 +7,26 @@ public class ItemDataPickup : MonoBehaviour, IItem
     [Tooltip("Inserisci qui il tuo ScriptableObject ItemData")]
     public ItemData itemToGive; 
     
+    [Header("Sostituzione se già posseduto")]
+    [Tooltip("Prefab da generare al posto di questo oggetto se è già presente nell'inventario del giocatore")]
+    [SerializeField] private GameObject replacementPrefab;
     
     private SpriteRenderer spriteRenderer;
     
     // metodo chiamato automaticamente in Unity quando cambi qualcosa nell'Inspector
     private void OnValidate()
     {
-        // Recuperiamo il componente SpriteRenderer dell'oggetto
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        
+        UpdateSprite();
+    }
+    
+    private void UpdateSprite()
+    {
+        if (spriteRenderer == null)
+        {
+            // Recuperiamo il componente SpriteRenderer dell'oggetto
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
         if (itemToGive != null && itemToGive.icon != null)
         {
             // Cambia lo sprite dell'oggetto in quello dello ScriptableObject
@@ -27,9 +38,27 @@ public class ItemDataPickup : MonoBehaviour, IItem
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        if (itemToGive != null && itemToGive.icon != null)
+        UpdateSprite();
+    }
+    
+    private void Start()
+    {
+        CheckIfAlreadyOwned();
+    }
+    
+    private void CheckIfAlreadyOwned()
+    {
+        // controllo se il giocatore possiede già questo oggetto nell'inventario
+        if (itemToGive != null && PlayerDataManager.Instance != null && PlayerDataManager.Instance.HasItem(itemToGive))
         {
-            spriteRenderer.sprite = itemToGive.icon;
+            // Se abbiamo assegnato un prefab sostitutivo, lo generiamo nella stessa posizione
+            if (replacementPrefab != null)
+            {
+                Instantiate(replacementPrefab, transform.position, transform.rotation, transform.parent);
+            }
+
+            // Distruggiamo questo oggetto unico per far spazio al sostituto
+            Destroy(gameObject);
         }
     }
     
