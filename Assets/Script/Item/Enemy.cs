@@ -196,9 +196,7 @@ public class Enemy : MonoBehaviour
     {
         if (loot)
         {
-            GameObject droppedLoot = Instantiate(loot, transform.position, Quaternion.identity);
-            
-            droppedLoot.GetComponent<SpriteRenderer>().color = Color.blue;
+            Instantiate(loot, transform.position, Quaternion.identity);
         }
     }
 }

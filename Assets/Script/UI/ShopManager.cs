@@ -52,7 +52,7 @@ public class ShopManager : MonoBehaviour
     //metodo per la generazione randomica del negozio con filtro per oggetti già acquistati
     private void PopulateRandomShop()
     {
-        // 1. Recuperiamo l'inventario attuale del giocatore per fare il confronto
+        // Recuperiamo l'inventario attuale del giocatore per fare il confronto
         List<ItemData> playerInventory = new List<ItemData>();
         if (PlayerDataManager.Instance != null)
         {
@@ -60,14 +60,14 @@ public class ShopManager : MonoBehaviour
         }
         
         // lista temporanea di oggetti da pescare per evitare ripetizioni
-        List<ItemData> pool = new List<ItemData>(allAvailableItems);
+        List<ItemData> pool = new List<ItemData>();
         //creazione della lista con filtro posseduti dal giocatore
         foreach (ItemData item in allAvailableItems)
         {
             // Se l'inventario NON contiene questo oggetto, lo aggiungiamo al pool estraibile.
             // (Se hai oggetti consumabili come pozioni che vuoi far ricomparire, potresti aggiungere
             // una condizione tipo: if (!playerInventory.Contains(item) || item.isConsumable) )
-            if (!playerInventory.Contains(item))
+            if (!playerInventory.Contains(item) && item!=null)
             {
                 pool.Add(item);
             }
