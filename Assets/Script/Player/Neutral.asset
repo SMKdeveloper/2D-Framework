@@ -17,6 +17,6 @@ MonoBehaviour:
   runAccelAmount: 5.868544
   runDecceleration: 0.2
   runDeccelAmount: 1.1737089
-  accelInAir: 0.204
-  deccelInAir: 0.167
+  accelInAir: 0.106
+  deccelInAir: 0.388
   doConserveMomentum: 1
