@@ -166,7 +166,7 @@ GameObject:
   - component: {fileID: 159374445}
   - component: {fileID: 159374444}
   m_Layer: 5
-  m_Name: HearthContainer
+  m_Name: HealthUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
