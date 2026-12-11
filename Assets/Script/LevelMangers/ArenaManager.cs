@@ -16,12 +16,12 @@ public class ArenaManager : MonoBehaviour
     
     void OnEnable()
     {
-        Enemy.OnEnemyDeath += UpdateProgress;
+        Enemy.OnAnyEnemyDeath += UpdateProgress;
     }
 
     void OnDisable()
     {
-        Enemy.OnEnemyDeath -= UpdateProgress;
+        Enemy.OnAnyEnemyDeath -= UpdateProgress;
     }
     
     //metodo che controlla che si siano sconfitti abbastanza nemici per vincere

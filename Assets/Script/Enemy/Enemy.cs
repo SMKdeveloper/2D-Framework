@@ -28,11 +28,9 @@ public class Enemy : MonoBehaviour
     private bool isBurning = false;
     private bool isPoisoned = false;
     
-    //Loot Table
-    [Header("Loot")]
-    public List<LootItem> lootTable = new List<LootItem>();
-
-    public static event Action OnEnemyDeath;
+    //eventi
+    public event Action OnDied; // Evento locale per i componenti di QUESTO nemico
+    public static event Action OnAnyEnemyDeath; // Evento globale (es. per punteggio/quest)
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -177,26 +175,10 @@ public class Enemy : MonoBehaviour
     // metodo che gestisce la morte del nemico
     void Die()
     {
-        //check Loot Table
-        //Spawn Item
-        foreach (LootItem lootItem in lootTable)
-        {
-            if (Random.Range(0f, 100f) <= lootItem.dropChange)
-            {
-                InstantiateLoot(lootItem.itemPrefab);
-            }
-
-            break; //in modo da far droppare un unico oggetto, in caso contrario basta eliminare il break
-        }
+        // Notifica prima i componenti locali (es. LootDropper, animazioni, suoni)
+        OnDied?.Invoke();
+        // Notifica i sistemi globali
+        OnAnyEnemyDeath?.Invoke();
         Destroy(gameObject);
-        OnEnemyDeath();
-    }
-
-    void InstantiateLoot(GameObject loot)
-    {
-        if (loot)
-        {
-            Instantiate(loot, transform.position, Quaternion.identity);
-        }
     }
 }

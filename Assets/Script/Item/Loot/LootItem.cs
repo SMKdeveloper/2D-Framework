@@ -4,5 +4,5 @@ using UnityEngine;
 public class LootItem
 {
     public GameObject itemPrefab;
-    [Range(0, 100)] public float dropChange;
+    [Range(0, 100)] public float dropChance;
 }
