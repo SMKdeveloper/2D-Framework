@@ -1,145 +1,142 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Localization.Settings;
+using UnityEngine.EventSystems;
 public class MainMenuController : MonoBehaviour
 {
-    [SerializeField] Button startButton, optionButton, exitButton, backButton, confirmButton, backMenuButton, languageSelector; //i due Backbutton fanno la stessa cosa cercare di unire il metodo
-    [SerializeField] Canvas menuCanvasGroup, settingsCanvasGroup, tutorialCanvasGroup;
-    [SerializeField] private Slider musicSlider;
+    [System.Serializable]
+    public class MenuScreen
+    {
+        public GameObject screenRoot;
+        public Selectable firstSelected; // Accetta Button, Slider, Toggle, Dropdown...
+    }
+    
+    [Header("Screens")]
+    [SerializeField] private MenuScreen mainMenuScreen;
+    [SerializeField] private MenuScreen settingsScreen;
+    [SerializeField] private MenuScreen tutorialScreen;
+    
+    [Header("Buttons")]
+    [SerializeField] private Button startButton;
+    [SerializeField] private Button frameworkButton;
+    [SerializeField] private Button optionsButton;
+    [SerializeField] private Button exitButton;
+    [SerializeField] private Button confirmTutorialButton;
+    [SerializeField] private Button[] backButtons; // Unifica tutti i tasti "Indietro"
+    
+    [Header("Game Start Options")]
     [SerializeField] private Toggle tutorialToggle;
+    
+    private MenuScreen _currentScreen;
 
     private void Start()
     {
         //Inizializza bottoni Main Menu
-        startButton.onClick.AddListener(WantTutorial);
-        optionButton.onClick.AddListener(OpenSetting);
+        startButton.onClick.AddListener(() => ShowScreen(tutorialScreen));
+        frameworkButton.onClick.AddListener(StartFrameworkMode);
+        optionsButton.onClick.AddListener(() => ShowScreen(settingsScreen));
         exitButton.onClick.AddListener(CloseGame);
-        //Inizializza bottoni backToMenu
-        backButton.onClick.AddListener(ReturnToMainMenu);
-        backMenuButton.onClick.AddListener(ReturnToMainMenu);
-        
-        languageSelector.onClick.AddListener(ChangeLanguage);
+        confirmTutorialButton.onClick.AddListener(StartGame);
+        //Inizializza dei bottoni backToMenu
+        foreach (Button btn in backButtons)
+        {
+            if (btn != null)
+                btn.onClick.AddListener(() => ShowScreen(mainMenuScreen));
+        }
        
-        //inizializza bottoni Tutorial
-        confirmButton.onClick.AddListener(StartGame);
-        
-        //setting the canvas
-        menuCanvasGroup.gameObject.SetActive(true);
-        settingsCanvasGroup.gameObject.SetActive(false);
-        tutorialCanvasGroup.gameObject.SetActive(false);
+        // Stato iniziale senza suono di click
+        SetActiveScreen(mainMenuScreen);
+    }
+    private void OnEnable()
+    {
+        if (InputManager.Instance != null)
+            InputManager.Instance.OnUINavigatePerformed += RestoreFocusIfLost;
     }
 
-
-    //apre selezione tutorial
-    private void WantTutorial()
+    private void OnDisable()
     {
-        SoundEffectManager.Play("ButtonClick"); 
-        //Implementare TUTORIAL CHECK
-        tutorialCanvasGroup.gameObject.SetActive(true);
-        
-        menuCanvasGroup.gameObject.SetActive(false); // Disattiva il menu principale per pulizia
+        if (InputManager.Instance != null)
+            InputManager.Instance.OnUINavigatePerformed -= RestoreFocusIfLost;
+    }
+
+    private void RestoreFocusIfLost()
+    {
+        // Se l'utente aveva cliccato a vuoto col mouse (focus perso) e ora usa il gamepad/tastiera:
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+        {
+            if (_currentScreen != null && _currentScreen.firstSelected != null)
+            {
+                _currentScreen.firstSelected.Select();
+            }
+        }
     }
     
-    // Metodo UNIFICATO per tornare al menu principale da qualsiasi sotto-schermata
-    private void ReturnToMainMenu()
+    private void ShowScreen(MenuScreen targetScreen)
     {
         SoundEffectManager.Play("ButtonClick");
-        
-        // Spegne tutte le schermate secondarie
-        settingsCanvasGroup.gameObject.SetActive(false);
-        tutorialCanvasGroup.gameObject.SetActive(false);
-        
-        // Riattiva il menu principale
-        menuCanvasGroup.gameObject.SetActive(true);
+        SetActiveScreen(targetScreen);
     }
 
+    private void SetActiveScreen(MenuScreen targetScreen)
+    {
+        _currentScreen = targetScreen;
+
+        mainMenuScreen.screenRoot.SetActive(targetScreen == mainMenuScreen);
+        settingsScreen.screenRoot.SetActive(targetScreen == settingsScreen);
+        tutorialScreen.screenRoot.SetActive(targetScreen == tutorialScreen);
+        
+        // Imposta il focus sul primo elemento della nuova schermata
+        StartCoroutine(SelectElementNextFrame(targetScreen.firstSelected));
+    }
     
+    private IEnumerator SelectElementNextFrame(Selectable element)
+    {
+        // 1. Azzera la selezione attuale (obbligatorio in Unity per forzare il refresh visivo)
+        EventSystem.current.SetSelectedGameObject(null);
+
+        // 2. Aspetta la fine del frame affinché il GameObject sia completamente attivo
+        yield return null;
+
+        if (element != null && element.gameObject.activeInHierarchy)
+        {
+            element.Select();
+        }
+    }
     private void StartGame()
     {
         SoundEffectManager.Play("ButtonClick");
-        if (tutorialToggle.isOn)
-        {
-            // Inizia il Tutorial
-            SceneController.Instance
-                .NewTransition()
-                .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
-                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Tutorial) 
-                .Unload(SceneDatabase.Slots.Menu)
-                .WithClearUnusedAssets()
-                .WithOverlay()
-                .Perform();
-        }
-        else
-        {
-            // Salta il tutorial e va al Livello vero e proprio
-            SceneController.Instance
-                .NewTransition()
-                .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
-                .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Level) 
-                .Unload(SceneDatabase.Slots.Menu)
-                .WithClearUnusedAssets()
-                .WithOverlay()
-                .Perform();
-        }
+        // Elimina la duplicazione scegliendo solo la scena di destinazione
+        var targetScene = tutorialToggle.isOn 
+            ? SceneDatabase.Scenes.Tutorial 
+            : SceneDatabase.Scenes.Level;
+
+        SceneController.Instance
+            .NewTransition()
+            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
+            .Load(SceneDatabase.Slots.SessionContent, targetScene)
+            .Unload(SceneDatabase.Slots.Menu)
+            .WithClearUnusedAssets()
+            .WithOverlay()
+            .Perform();
     }
-
-
-    //Metodi Canvas Opzioni
-    private void OpenSetting()
+    private void StartFrameworkMode()
     {
-        SoundEffectManager.Play("ButtonClick");
-        settingsCanvasGroup.gameObject.SetActive(true);
-        menuCanvasGroup.gameObject.SetActive(false);
-        
-        //funzionamento slider per selezione del volume background
-        if (MusicManager.Instance != null)
-        {
-            musicSlider.value = MusicManager.Instance.backgroundVolume;
-            
-            musicSlider.onValueChanged.RemoveAllListeners(); // Evita di aggiungere listener duplicati ogni volta che apri le opzioni
-            musicSlider.onValueChanged.AddListener(MusicManager.Instance.SetVolume);
-        }
-        
-    }
-    private void ChangeLanguage()
-    {
-        SoundEffectManager.Play("ButtonClick");
-
-        // Assicurati che la localizzazione sia pronta
-        if (!LocalizationSettings.InitializationOperation.IsDone) return;
-
-        // Recupera il codice della lingua attuale (es. "en" o "it")
-        string currentLocaleCode = LocalizationSettings.SelectedLocale.Identifier.Code;
-
-        // Esegue il toggle tra Inglese e Italiano
-        if (currentLocaleCode.StartsWith("en"))
-        {
-            SetLocaleCode("it");
-        }
-        else
-        {
-            SetLocaleCode("en");
-        }
-    }
-    
-    // Cerca e imposta il Locale corrispondente
-    private void SetLocaleCode(string localeCode)
-    {
-        var availableLocales = LocalizationSettings.AvailableLocales.Locales;
-        foreach (var locale in availableLocales)
-        {
-            if (locale.Identifier.Code.StartsWith(localeCode))
-            {
-                LocalizationSettings.SelectedLocale = locale;
-                break;
-            }
-        }
+        SceneController.Instance
+            .NewTransition()
+            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
+            .Load(SceneDatabase.Slots.SessionContent, "Framework")
+            .Unload(SceneDatabase.Slots.Menu)
+            .WithClearUnusedAssets()
+            .WithOverlay()
+            .Perform();
     }
     private void CloseGame()
     {
         SoundEffectManager.Play("ButtonClick");
         Application.Quit();
-        Debug.Log("Game is quitting"); // This will not be seen in the build
+        #if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false; // Chiude il Play Mode anche nell'Editor
+        #endif
     }
     
 }

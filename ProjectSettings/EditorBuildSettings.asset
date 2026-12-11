@@ -21,16 +21,16 @@ EditorBuildSettings:
     path: Assets/Scenes/TutorialLevels/Tutorial2.unity
     guid: 9c935ca1e43148a46b745d4b340bc033
   - enabled: 1
-    path: Assets/Scenes/Level1.unity
+    path: Assets/Scenes/GamePrototype/Level1.unity
     guid: e39a1f7c62738084492c0678901de202
   - enabled: 1
-    path: Assets/Scenes/Arena.unity
+    path: Assets/Scenes/GamePrototype/Arena.unity
     guid: 98fa57ba02690c24b9cd793d3b89e610
   - enabled: 1
-    path: Assets/Scenes/Shop.unity
+    path: Assets/Scenes/GamePrototype/Shop.unity
     guid: 770d6c71103f7ad4c99ca7b0866fc11e
   - enabled: 1
-    path: Assets/Scenes/EndScene.unity
+    path: Assets/Scenes/GamePrototype/EndScene.unity
     guid: ac1d8e0a9dbc8024e82526cc0731256f
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 16c9a15c19496a44bb1fc632f5291271, type: 2}

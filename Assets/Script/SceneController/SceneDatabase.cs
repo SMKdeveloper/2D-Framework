@@ -11,14 +11,19 @@ public static class SceneDatabase
 
     public class Scenes
     {
+        //menu
         public const string MainMenu = "MainMenu";
-        public const string Shop = "Shop";
-        
+        //session content
         public const string Level = "Level1";
         public const string Arena = "Arena";
-        public const string Tutorial = "Tutorial";
+        public const string Shop = "Shop";
         public const string EndGame = "EndScene";
         
+        public const string Game1 = "Framework1";
+        public const string Game2 = "Framework2";
+        
+        public const string Tutorial = "Tutorial1";
+        //session
         public const string DataSession = "SessionData";
         
     }

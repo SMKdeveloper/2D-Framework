@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 175377362944
-    m_Localized: START GAME
+    m_Localized: PROTOTYPE
     m_Metadata:
       m_Items: []
   - m_Id: 436346957824
@@ -64,6 +64,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 596475495985152
     m_Localized: You can JUMP with SPACE or X
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95237281548218368
+    m_Localized: FRAMEWORK
     m_Metadata:
       m_Items: []
   references:

@@ -95,7 +95,8 @@ public class PlayerShoot : MonoBehaviour
             }
             return _lastGamepadAimDirection;
         }
-        
+        // 2. Fallback Camera se mancante in Awake
+        if (_mainCamera == null) _mainCamera = Camera.main;
         // 2. Mirino con Mouse
         if (_mainCamera != null && Mouse.current != null)
         {

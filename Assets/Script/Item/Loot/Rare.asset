@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f14d82539e3e774786fe4d93f7381af, type: 3}
+  m_Name: Rare
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  items:
+  - itemPrefab: {fileID: 7891767690012513484, guid: c067bd5127a157b46b50f23111b42280, type: 3}
+    dropChance: 30
+  - itemPrefab: {fileID: 2623268771953840589, guid: 1b72a7ffcb599f94d876af04e629ab50, type: 3}
+    dropChance: 75
+  - itemPrefab: {fileID: 8401387592313610556, guid: 9f1f20a02a32ad2439c17c3f96657ce2, type: 3}
+    dropChance: 75
+  dropOnlyOneItem: 1

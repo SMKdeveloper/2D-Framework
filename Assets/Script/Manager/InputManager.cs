@@ -27,6 +27,7 @@ public class InputManager : MonoBehaviour
 
     // Evento per la UI
     public event Action<string> OnControlSchemeChanged;
+    public event Action OnUINavigatePerformed;
     public string CurrentControlScheme { get; private set; } = "Keyboard&Mouse";
 
     private void Awake()
@@ -60,7 +61,7 @@ public class InputManager : MonoBehaviour
         //Eventi UI
         Actions.UI.OpenOption.performed += HandleOpenOption;
         Actions.UI.Inventory.performed += HandleInventory;
-        
+        Actions.UI.Navigate.performed += HandleUINavigate;
         //testare
         Actions.Player.Look.performed += HandleAim;
         Actions.Player.Look.canceled += HandleAimCanceled;
@@ -70,11 +71,17 @@ public class InputManager : MonoBehaviour
     {
         if (Actions != null)
         {
+            
+            Actions.UI.Navigate.performed -= HandleUINavigate;
             Actions.Player.Disable();
             Actions.UI.Disable();
         }
     }
-
+    private void HandleUINavigate(InputAction.CallbackContext context)
+    {
+        CheckDevice(context); // Ora aggiorna CurrentControlScheme anche nei menu!
+        OnUINavigatePerformed?.Invoke();
+    }
     /// <summary>
     /// Attiva o disattiva lo stato di pausa del gioco, accendendo/spegnendo la mappa comandi del Player.
     /// </summary>

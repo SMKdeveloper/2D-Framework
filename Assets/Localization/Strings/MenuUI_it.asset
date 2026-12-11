@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 175377362944
-    m_Localized: INIZIA GIOCO
+    m_Localized: PROTOTIPO
     m_Metadata:
       m_Items: []
   - m_Id: 436346957824
@@ -64,6 +64,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 596475495985152
     m_Localized: Salta con Spazio o X
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95237281548218368
+    m_Localized: FRAMEWORK
     m_Metadata:
       m_Items: []
   references:

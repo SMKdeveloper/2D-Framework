@@ -12,5 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f14d82539e3e774786fe4d93f7381af, type: 3}
   m_Name: Common
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
-  items: []
-  dropOnlyOneItem: 1
+  items:
+  - itemPrefab: {fileID: 7686016615876395471, guid: fb82b94e95eedf047af48e8cd7f30212, type: 3}
+    dropChance: 100
+  - itemPrefab: {fileID: 8401387592313610556, guid: 9f1f20a02a32ad2439c17c3f96657ce2, type: 3}
+    dropChance: 20
+  dropOnlyOneItem: 0
