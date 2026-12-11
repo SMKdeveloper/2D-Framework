@@ -51,7 +51,6 @@ public class PlayerController : MonoBehaviour
     private float wallJumpTimer;
     public Vector2 wallJumpPower = new Vector2(5f, 10f);
     
-    
     [Header("Gravity")]
     [SerializeField] float baseGravity = 2f;
     [SerializeField] float maxFallSpeed = 18f;

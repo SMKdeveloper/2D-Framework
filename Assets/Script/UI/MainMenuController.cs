@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Localization.Settings;
-public class MainMenu : MonoBehaviour
+public class MainMenuController : MonoBehaviour
 {
     [SerializeField] Button startButton, optionButton, exitButton, backButton, confirmButton, backMenuButton, languageSelector; //i due Backbutton fanno la stessa cosa cercare di unire il metodo
     [SerializeField] Canvas menuCanvasGroup, settingsCanvasGroup, tutorialCanvasGroup;
