@@ -123,8 +123,8 @@ public class MainMenuController : MonoBehaviour
     {
         SceneController.Instance
             .NewTransition()
-            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataSession)
-            .Load(SceneDatabase.Slots.SessionContent, "Framework")
+            .Load(SceneDatabase.Slots.Session, SceneDatabase.Scenes.DataFrame1)
+            .Load(SceneDatabase.Slots.SessionContent, SceneDatabase.Scenes.Game1)
             .Unload(SceneDatabase.Slots.Menu)
             .WithClearUnusedAssets()
             .WithOverlay()

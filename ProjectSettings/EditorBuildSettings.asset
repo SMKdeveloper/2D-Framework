@@ -32,6 +32,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/GamePrototype/EndScene.unity
     guid: ac1d8e0a9dbc8024e82526cc0731256f
+  - enabled: 1
+    path: Assets/Scenes/FrameworkLevels/Framework1.unity
+    guid: 97e6eb4eea0b3f14c88371d58e141b8e
+  - enabled: 1
+    path: Assets/Scenes/FrameworkLevels/Framework2.unity
+    guid: ca06caeb9c8cf854ba23b174803a9cab
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 16c9a15c19496a44bb1fc632f5291271, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
