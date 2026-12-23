@@ -130,9 +130,12 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         //passiamo i parametri all'animator in modo da far funzionare le transizioni
-        animator.SetFloat("yVelocity", rb.linearVelocityY);
-        animator.SetFloat("magnitude", rb.linearVelocity.magnitude);
-        animator.SetBool("isWallSliding", isWallSliding);
+        if (animator != null)
+        {
+            animator.SetFloat("yVelocity", rb.linearVelocityY);
+            animator.SetFloat("magnitude", rb.linearVelocity.magnitude);
+            animator.SetBool("isWallSliding", isWallSliding);
+        }
     }
     private void FixedUpdate()
     {
@@ -200,7 +203,10 @@ public class PlayerController : MonoBehaviour
             //Tenere premuto il pulsante salto permettera di saltare alla massima forza
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             jumpsRemaining--;
-            animator.SetTrigger("jump");
+            if (animator != null)
+            {
+                animator.SetTrigger("jump");
+            }
             smokeFX.Play();
         }
         
@@ -210,7 +216,10 @@ public class PlayerController : MonoBehaviour
             isWallJumping = true;
             rb.linearVelocity = new Vector2(wallJumpDirection * wallJumpPower.x, wallJumpPower.y); //jump away from wall
             wallJumpTimer = 0;
-            animator.SetTrigger("jump");
+            if (animator != null)
+            {
+                animator.SetTrigger("jump");
+            }
             smokeFX.Play();
 
             //Force Turn
@@ -220,7 +229,10 @@ public class PlayerController : MonoBehaviour
                 Vector3 ls = transform.localScale;
                 ls.x *= -1f;
                 transform.localScale = ls;
-                animator.SetTrigger("jump");
+                if (animator != null)
+                {
+                    animator.SetTrigger("jump");
+                }
                 smokeFX.Play();
             }
             
@@ -234,7 +246,10 @@ public class PlayerController : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
             jumpsRemaining--;
-            animator.SetTrigger("jump");
+            if (animator != null)
+            {
+                animator.SetTrigger("jump");
+            }
             smokeFX.Play();
         }
     }
